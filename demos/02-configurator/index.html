@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 · 3D 產品客製化展示台 — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../index.html">← 返回目錄</a>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>02 // 3D PRODUCT CONFIGURATOR</span>
+      </div>
+    </div>
+    <div class="hint">拖曳 360° 旋轉 • 滾輪縮放</div>
+  </header>
+
+  <aside class="panel">
+    <p class="eyebrow">AERO-X STUDIO</p>
+    <h1>無線 3D 耳機<br />客製化展示台</h1>
+    <p class="desc">示範 PBR 物理材質、即時換色、攝影棚打燈與 3D 結構拆解視圖（Exploded View）。</p>
+
+    <div class="section">
+      <div class="section-title">機身配色 Color</div>
+      <div class="swatches" id="color-swatches">
+        <button class="swatch active" data-color="#1c2230" title="曜石黑" style="background:#1c2230"></button>
+        <button class="swatch" data-color="#00d2ff" title="賽博藍" style="background:#00d2ff"></button>
+        <button class="swatch" data-color="#ff3b5c" title="緋紅" style="background:#ff3b5c"></button>
+        <button class="swatch" data-color="#e5b869" title="香檳金" style="background:#e5b869"></button>
+        <button class="swatch" data-color="#edf2f7" title="珍珠白" style="background:#edf2f7"></button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">表面材質 Material</div>
+      <div class="pill-row" id="material-btns">
+        <button class="pill active" data-mat="metallic">金屬烤漆</button>
+        <button class="pill" data-mat="matte">霧面磨砂</button>
+        <button class="pill" data-mat="neon">電競發光</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">燈光環境 Lighting</div>
+      <div class="pill-row" id="light-btns">
+        <button class="pill active" data-light="studio">攝影棚白光</button>
+        <button class="pill" data-light="cyber">賽博霓虹</button>
+        <button class="pill" data-light="sunset">暖調夕陽</button>
+      </div>
+    </div>
+
+    <div class="section actions">
+      <button class="btn-primary" id="btn-explode">開啟拆解視圖 (Explode)</button>
+      <button class="btn-ghost" id="btn-autorotate">自動旋轉：開</button>
+    </div>
+  </aside>
+
+  <script src="./main.js"></script>
+</body>
+</html>

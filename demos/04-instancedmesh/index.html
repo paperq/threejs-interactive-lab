@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04 · InstancedMesh 效能實戰 — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../index.html">← 返回目錄</a>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>04 // INSTANCED MESH LAB</span>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><span class="k">物件數</span><strong id="m-count">4,096</strong></div>
+      <div class="metric"><span class="k">總面數</span><strong id="m-tris">49,152</strong></div>
+      <div class="metric"><span class="k">Draw Calls</span><strong id="m-calls" class="good">1</strong></div>
+      <div class="metric"><span class="k">FPS</span><strong id="m-fps" class="good">60</strong></div>
+    </div>
+  </header>
+
+  <section class="info-card">
+    <p class="eyebrow">影片避坑重點 • 效能優化</p>
+    <h1>單次 Draw Call<br />驅動上萬個 3D 物件</h1>
+    <p>
+      影片提到「重複物件善用 <code>InstancedMesh</code>，場景面數建議壓喺 5～10 萬面內」。你可以切換物件數量，留意右上角 <strong>Draw Calls 永遠維持喺 1</strong>，保持順滑高 FPS！
+    </p>
+  </section>
+
+  <section class="dock">
+    <div class="group">
+      <span class="label">物件數量 Instances</span>
+      <div class="pills" id="count-btns">
+        <button class="pill" data-n="32">1,024</button>
+        <button class="pill active" data-n="64">4,096</button>
+        <button class="pill" data-n="80">6,400</button>
+        <button class="pill" data-n="100">10,000</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">動態陣列 Pattern</span>
+      <div class="pills" id="pattern-btns">
+        <button class="pill active" data-pattern="ripple">水波漣漪</button>
+        <button class="pill" data-pattern="equalizer">立體聲波</button>
+        <button class="pill" data-pattern="vortex">方塊漩渦</button>
+        <button class="pill" data-pattern="helix">雙螺旋陣</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="./main.js"></script>
+</body>
+</html>

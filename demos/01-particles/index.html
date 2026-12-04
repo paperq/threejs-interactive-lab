@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 · 3D 粒子互動背景 — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body>
+  <!-- Three.js WebGL 畫布容器 -->
+  <div id="canvas-container"></div>
+
+  <!-- 頂部導覽列 -->
+  <header class="topbar" id="ui-topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../index.html">← 返回目錄</a>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>01 // 3D PARTICLE FIELD</span>
+      </div>
+    </div>
+    <div class="stats">
+      <span id="stat-particles">12,000 Particles</span>
+      <span class="divider">•</span>
+      <span id="stat-fps">60 FPS</span>
+    </div>
+  </header>
+
+  <!-- Hero 文案區 -->
+  <main class="hero" id="ui-hero">
+    <p class="eyebrow">WORKFLOW C • PURE CODE 3D</p>
+    <h1>互動式 3D 粒子<br /><span class="gradient-text">視覺體驗</span></h1>
+    <p class="subtitle">
+      移動滑鼠撥動粒子、拖曳旋轉 360° 視角、點擊畫布觸發能量衝擊波。<br />
+      零外部模型檔，純 Three.js + GLSL Shader 即時運算。
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" id="btn-pulse">觸發衝擊波 (Space)</button>
+      <button class="btn-ghost" id="btn-toggle-ui">純享 3D 模式</button>
+    </div>
+  </main>
+
+  <!-- 右下角懸浮切換純享按鈕（隱藏 UI 時顯示） -->
+  <button class="btn-restore-ui hidden" id="btn-restore-ui">顯示介面</button>
+
+  <!-- 底部互動控制台 -->
+  <section class="control-dock" id="ui-dock">
+    <div class="control-group">
+      <span class="label">形態變換 Morph</span>
+      <div class="pill-group" id="shape-buttons">
+        <button class="pill active" data-shape="galaxy">星系漩渦</button>
+        <button class="pill" data-shape="torusKnot">環面結</button>
+        <button class="pill" data-shape="sphere">量子球體</button>
+        <button class="pill" data-shape="wave">流體波浪</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="label">主題配色 Theme</span>
+      <div class="swatch-group" id="theme-buttons">
+        <button class="swatch active" data-theme="cyber" title="Cyber Cyan" style="--c1:#00f5ff;--c2:#7b2ff7"></button>
+        <button class="swatch" data-theme="aurora" title="Solar Aurora" style="--c1:#ff6b6b;--c2:#ffd93d"></button>
+        <button class="swatch" data-theme="emerald" title="Emerald Pulse" style="--c1:#00ffaa;--c2:#0088ff"></button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="label">滑鼠互動 Mouse</span>
+      <div class="pill-group" id="mouse-mode-buttons">
+        <button class="pill active" data-mode="repel">排斥</button>
+        <button class="pill" data-mode="attract">吸引</button>
+      </div>
+    </div>
+
+    <div class="control-group slider-group">
+      <span class="label">流動速度 <strong id="speed-val">1.0x</strong></span>
+      <input type="range" id="speed-slider" min="0.2" max="2.5" step="0.1" value="1.0" />
+    </div>
+  </section>
+
+  <script src="./main.js"></script>
+</body>
+</html>

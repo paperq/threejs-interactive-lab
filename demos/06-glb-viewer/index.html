@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 · Blender GLB 模型檢視器 — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- 拖放提示遮罩 -->
+  <div class="drop-overlay hidden" id="drop-overlay">
+    <div class="drop-box">放開滑鼠即可載入 <strong>.glb / .gltf</strong> 模型</div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../index.html">← 返回目錄</a>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>06 // BLENDER GLB VIEWER</span>
+      </div>
+    </div>
+    <div class="hint">拖曳 360° 旋轉 • 滾輪縮放 • 支援直接拖放 .glb</div>
+  </header>
+
+  <aside class="inspector">
+    <p class="eyebrow">WORKFLOW A / B • GLTF PIPELINE</p>
+    <h1>Blender 模型<br />即時檢視器</h1>
+    <p class="desc">
+      將 Blender 匯出嘅 <code>.glb</code> 檔直接拖入視窗，即時檢查面數係咪符合影片建議（5～10 萬面以內）。
+    </p>
+
+    <!-- 上傳區 -->
+    <label class="upload-zone" for="file-input">
+      <input type="file" id="file-input" accept=".glb,.gltf" hidden />
+      <strong>點擊揀選 或 拖放 .glb 檔案</strong>
+      <span>支援 Draco 壓縮與內嵌動畫</span>
+    </label>
+
+    <!-- 影片避坑：面數與資源檢測 -->
+    <div class="stats-box">
+      <div class="stat-row">
+        <span>目前模型</span>
+        <strong id="st-name">內建示範模型</strong>
+      </div>
+      <div class="stat-row">
+        <span>總三角面數</span>
+        <strong id="st-tris">0</strong>
+      </div>
+      <div class="stat-row">
+        <span>網格 / 材質</span>
+        <strong id="st-meshes">0 / 0</strong>
+      </div>
+      <div class="stat-row">
+        <span>內嵌動畫</span>
+        <strong id="st-anims">0 個</strong>
+      </div>
+      <div class="budget-badge good" id="budget-badge">
+        ✓ 面數健康（低於 50,000 面建議上限）
+      </div>
+    </div>
+
+    <!-- 檢視工具 -->
+    <div class="tools">
+      <button class="tool-btn" id="btn-wireframe">線框模式：關</button>
+      <button class="tool-btn active" id="btn-grid">參考格線：開</button>
+      <button class="tool-btn active" id="btn-autorotate">自動旋轉：開</button>
+      <button class="tool-btn" id="btn-reset-cam">重設視角</button>
+      <button class="tool-btn hidden" id="btn-anim">動畫：播放中</button>
+      <button class="tool-btn" id="btn-sample">載入內建示範</button>
+    </div>
+  </aside>
+
+  <script src="./main.js"></script>
+</body>
+</html>

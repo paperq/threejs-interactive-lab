@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05 · 3D 麻將記憶配對桌 — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../index.html">← 返回目錄</a>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>05 // 3D MAHJONG MATCH</span>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="stat">分數 <strong id="score">0</strong></div>
+      <div class="stat">連擊 <strong id="combo">x0</strong></div>
+      <div class="stat">步數 <strong id="moves">0</strong></div>
+      <button class="btn-restart" id="btn-restart">開新一局</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast">點擊 3D 麻將牌翻開配對！</div>
+
+  <div class="win-modal hidden" id="win-modal">
+    <div class="win-box">
+      <p class="eyebrow">TABLE CLEARED!</p>
+      <h2>恭喜清台食糊！</h2>
+      <p class="win-summary" id="win-summary"></p>
+      <div class="win-actions">
+        <button class="btn-primary" id="btn-play-again">再玩一局</button>
+        <a class="btn-ghost" href="../../index.html">返回目錄</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>

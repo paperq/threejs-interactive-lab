@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 · 捲動敘事 3D 網站 — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div class="progress-bar" id="progress-bar"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../index.html">← 返回目錄</a>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>03 // SCROLLYTELLING 3D</span>
+      </div>
+    </div>
+    <div class="scroll-badge" id="scroll-pct">0%</div>
+  </header>
+
+  <nav class="chapter-dots" id="chapter-dots">
+    <button class="dot-btn active" data-index="0" title="01 核心啟動"></button>
+    <button class="dot-btn" data-index="1" title="02 結構展開"></button>
+    <button class="dot-btn" data-index="2" title="03 光影脈衝"></button>
+    <button class="dot-btn" data-index="3" title="04 空間星環"></button>
+    <button class="dot-btn" data-index="4" title="05 體驗完成"></button>
+  </nav>
+
+  <main class="sections">
+    <section class="chapter align-left">
+      <div class="card">
+        <span class="tag">CHAPTER 01 / 05</span>
+        <h1>向下滾動，<br /><span class="accent">驅動 3D 鏡頭敘事</span></h1>
+        <p>
+          好多品牌官網（例如 Apple 產品頁、創意工作室 Portfolio）都係用呢種「Scrollytelling」手法：將網頁滾動進度直接綁定到 Three.js 嘅鏡頭位置、物件拆解同燈光變化。
+        </p>
+        <div class="scroll-cue">↓ 向下碌睇轉場效果</div>
+      </div>
+    </section>
+
+    <section class="chapter align-right">
+      <div class="card">
+        <span class="tag">CHAPTER 02 / 05</span>
+        <h2>鏡頭側移 +<br />外層裝甲展開</h2>
+        <p>
+          當你碌到第二章，相機會平滑繞到側面高位，同時核心外圍嘅 6 塊能量護盾會自動向外展開，令觀眾一眼睇清楚 3D 內部結構。
+        </p>
+      </div>
+    </section>
+
+    <section class="chapter align-left">
+      <div class="card">
+        <span class="tag">CHAPTER 03 / 05</span>
+        <h2>特寫鏡頭與<br />色彩情緒切換</h2>
+        <p>
+          唔使切換頁面，單靠捲動就可以即時改變場景點光源顏色、材質自發光（Emissive）同旋轉速度，營造戲劇化嘅視覺節奏。
+        </p>
+      </div>
+    </section>
+
+    <section class="chapter align-right">
+      <div class="card">
+        <span class="tag">CHAPTER 04 / 05</span>
+        <h2>穿越 3D 空間隧道</h2>
+        <p>
+          鏡頭拉遠並俯瞰整個軌道光環同星空粒子，示範 WebGL 獨有嘅景深（Depth）與空間沉浸感。
+        </p>
+      </div>
+    </section>
+
+    <section class="chapter align-center">
+      <div class="card center-card">
+        <span class="tag">CHAPTER 05 / 05</span>
+        <h2>一頁式 3D 敘事完成</h2>
+        <p>
+          以上全部動畫都係純 Three.js + 原生 Scroll 進度插值，零額外插件、60 FPS 流暢運行。
+        </p>
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-top">↑ 回到頂部重睇</button>
+          <a class="btn-ghost" href="../../index.html">返回實驗目錄</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three.js Interactive Lab — 實驗目錄</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body>
+  <div id="bg-canvas"></div>
+
+  <div class="shell">
+    <header class="header">
+      <div class="badge">
+        <span class="dot"></span>
+        <span>THREE.JS INTERACTIVE LAB • 6 / 6 LIVE</span>
+      </div>
+      <h1>Three.js 互動網頁實驗室</h1>
+      <p class="lead">
+        根據《Blender + Three.js 3 Hottest Workflows》影片整理嘅 6 個實戰互動網頁。<br />
+        全部頁面支援直接 Double Click 開啟，點選下方任何卡片即刻進入體驗。
+      </p>
+    </header>
+
+    <section class="grid" id="demo-grid">
+      <!-- Demo 01 -->
+      <a class="card live" href="./demos/01-particles/index.html">
+        <div class="card-top">
+          <span class="num">01</span>
+          <span class="status status-live">可即玩</span>
+        </div>
+        <h2>3D 粒子互動背景</h2>
+        <p>
+          12,000 粒 GPU 發光粒子、4 種 3D 形態即時變換（Morphing）、滑鼠排斥／吸引、能量衝擊波與 360° 旋轉。
+        </p>
+        <div class="tags">
+          <span>玩法 C：純程式碼</span>
+          <span>GLSL Shader</span>
+          <span>Raycaster</span>
+        </div>
+        <div class="card-cta">進入體驗 →</div>
+      </a>
+
+      <!-- Demo 02 -->
+      <a class="card live" href="./demos/02-configurator/index.html">
+        <div class="card-top">
+          <span class="num">02</span>
+          <span class="status status-live">可即玩</span>
+        </div>
+        <h2>3D 產品客製化展示台</h2>
+        <p>
+          3D 無線耳機展示台：即時換色、切換 PBR 材質（金屬／磨砂／發光）、拆解視圖（Exploded View）同攝影棚打燈。
+        </p>
+        <div class="tags">
+          <span>互動產品頁</span>
+          <span>PBR 材質</span>
+          <span>拆解動畫</span>
+        </div>
+        <div class="card-cta">進入體驗 →</div>
+      </a>
+
+      <!-- Demo 03 -->
+      <a class="card live" href="./demos/03-scrollytelling/index.html">
+        <div class="card-top">
+          <span class="num">03</span>
+          <span class="status status-live">可即玩</span>
+        </div>
+        <h2>捲動敘事 3D 網站</h2>
+        <p>
+          Scrollytelling 品牌官網風格：隨住滾輪向下碌，3D 鏡頭平滑飛越 5 個章節、裝甲自動展開、燈光與空間隧道轉場。
+        </p>
+        <div class="tags">
+          <span>Scrollytelling</span>
+          <span>鏡頭動畫</span>
+          <span>5 章節敘事</span>
+        </div>
+        <div class="card-cta">進入體驗 →</div>
+      </a>
+
+      <!-- Demo 04 -->
+      <a class="card live" href="./demos/04-instancedmesh/index.html">
+        <div class="card-top">
+          <span class="num">04</span>
+          <span class="status status-live">可即玩</span>
+        </div>
+        <h2>InstancedMesh 效能實戰</h2>
+        <p>
+          對應影片「新手避坑」重點：一口氣驅動高達 10,000 個動態 3D 方塊陣列，實測單次 Draw Call 保持 60 FPS。
+        </p>
+        <div class="tags">
+          <span>影片避坑重點</span>
+          <span>InstancedMesh</span>
+          <span>1 Draw Call</span>
+        </div>
+        <div class="card-cta">進入體驗 →</div>
+      </a>
+
+      <!-- Demo 05 -->
+      <a class="card live" href="./demos/05-minigame/index.html">
+        <div class="card-top">
+          <span class="num">05</span>
+          <span class="status status-live">可即玩</span>
+        </div>
+        <h2>3D 麻將記憶配對桌</h2>
+        <p>
+          靈感來自影片實戰案例《這局不對勁R》：3D 絨布麻將桌、點擊翻牌動畫、配對連擊計分與粒子慶祝特效。
+        </p>
+        <div class="tags">
+          <span>3D 小遊戲</span>
+          <span>Raycasting</span>
+          <span>Canvas 貼圖</span>
+        </div>
+        <div class="card-cta">進入體驗 →</div>
+      </a>
+
+      <!-- Demo 06 -->
+      <a class="card live" href="./demos/06-glb-viewer/index.html">
+        <div class="card-top">
+          <span class="num">06</span>
+          <span class="status status-live">可即玩</span>
+        </div>
+        <h2>Blender GLB 模型檢視器</h2>
+        <p>
+          對應影片玩法 A / B：直接拖放你由 Blender 匯出嘅 `.glb` 檔案入瀏覽器，即時檢查面數上限、線框同內嵌動畫。
+        </p>
+        <div class="tags">
+          <span>玩法 A / B</span>
+          <span>GLB + Draco</span>
+          <span>面數檢測</span>
+        </div>
+        <div class="card-cta">進入體驗 →</div>
+      </a>
+    </section>
+
+    <footer class="footer">
+      <span>Three.js Interactive Web Lab</span>
+      <span>•</span>
+      <span>全部 6 個實驗已完成，直接 Double Click 即可暢玩</span>
+    </footer>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>
