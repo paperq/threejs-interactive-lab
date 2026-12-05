@@ -10,3 +10,4 @@
 - `demos/04-instancedmesh/index.html` — **04｜InstancedMesh 效能實戰**（高達 10,000 物件、單次 Draw Call、實時 FPS 與面數統計）
 - `demos/05-minigame/index.html` — **05｜3D 麻將記憶配對桌**（3D 絨布麻將桌、點擊翻牌、連擊計分與粒子特效）
 - `demos/06-glb-viewer/index.html` — **06｜Blender GLB 模型檢視器**（拖放 `.glb` 載入、支援 Draco、自動檢查 5～10 萬面建議上限）
+- `demos/07-hawthorne-house/index.html` — **07｜Hawthorne House 3D 建築展示**（程序化兩層別墅庭院、Daylight/Sunset/Night 三種光影切換、暖光壁燈與螢火蟲粒子）
