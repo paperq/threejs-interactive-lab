@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>09 · Hawthorne House (Blender MCP) — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css?v=1" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="./hawthorne-house.glb.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- 左上角標題與返回 -->
+  <header class="top-left">
+    <div class="top-row">
+      <a class="back-link" href="../../index.html">← 目錄</a>
+      <span class="badge-pill" id="model-badge">BLENDER GLB • 載入中...</span>
+    </div>
+    <div class="title-card">
+      <div class="eyebrow">
+        <span class="gold-dot"></span>
+        <span>WORKFLOW B • BLENDER 4.3 MCP</span>
+      </div>
+      <h1>Hawthorne House</h1>
+      <p>Blender 自建 349 組件倒角模型 → GLB → Three.js 日夜互動</p>
+    </div>
+  </header>
+
+  <!-- 手機版極簡底部快速列（預設不擋 3D 畫面） -->
+  <div class="mobile-bar" id="mobile-bar">
+    <button class="m-btn" data-mode="daylight">☀ 日</button>
+    <button class="m-btn" data-mode="sunset">🌇 夕</button>
+    <button class="m-btn active" data-mode="night">🌙 夜</button>
+    <button class="m-btn accent" id="m-btn-sheet">⚙ 更多 ▲</button>
+  </div>
+
+  <!-- 右上角控制台（電腦版固定右上 / 手機版可收合抽屜） -->
+  <aside class="control-panel" id="control-panel">
+    <div class="sheet-bar">
+      <span>Hawthorne House · 控制面板</span>
+      <button class="close-btn" id="btn-close-sheet">收起 ▼</button>
+    </div>
+    <div class="btn-row" id="lighting-btns">
+      <button class="mode-btn" data-mode="daylight">Daylight</button>
+      <button class="mode-btn" data-mode="sunset">Sunset</button>
+      <button class="mode-btn active" data-mode="night">Night</button>
+    </div>
+    <div class="btn-row secondary">
+      <button class="action-btn" id="btn-orbit">↻ Auto orbit</button>
+      <button class="action-btn" id="btn-wire">線框模式</button>
+      <button class="action-btn" id="btn-reset">△ Reset</button>
+    </div>
+  </aside>
+
+  <!-- 電腦版底部提示與 FPS -->
+  <div class="hint-pill">Drag orbit · Wheel zoom · Right-drag pan · 1–3 lighting</div>
+  <div class="status-pill">
+    <span class="green-dot"></span>
+    <span id="status-fps">BLENDER GLB · 60 FPS</span>
+  </div>
+
+  <script src="./main.js?v=1"></script>
+</body>
+</html>
