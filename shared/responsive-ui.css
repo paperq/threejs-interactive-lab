@@ -5,7 +5,47 @@
   display: none;
 }
 
+/* 輕量容量標籤（所有頁面左下角，不擋 3D 畫面） */
+.rui-size-badge {
+  position: fixed;
+  left: 16px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(12, 17, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  color: rgba(235, 242, 255, 0.88);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.rui-size-badge .rui-bolt {
+  color: #4ade80;
+}
+
 @media (max-width: 960px), (hover: none) and (pointer: coarse) {
+  .rui-size-badge {
+    left: 12px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    font-size: 10.5px;
+    padding: 5px 10px;
+  }
+
+  /* 若頁面底部有手機快速列（08/09），將容量標籤移到右上角頂部避免重疊 */
+  body.rui-has-mobile-bar .rui-size-badge {
+    top: max(16px, env(safe-area-inset-top));
+    right: 12px;
+    left: auto;
+    bottom: auto;
+  }
   body.rui-touch-3d #canvas-container {
     touch-action: none;
   }

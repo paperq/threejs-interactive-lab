@@ -7,6 +7,16 @@
   const panelSel = body.dataset.ruiPanels || '';
   const centeredSel = body.dataset.ruiCentered || '';
   const enablePinch = body.dataset.ruiPinch !== 'false';
+  const pageSize = body.dataset.ruiSize || '';
+  const pageSizeTip = body.dataset.ruiSizeTip || '包含本頁程式碼、3D 資源與 Three.js 引擎（gzipped ~0.16 MB）';
+
+  if (pageSize) {
+    const badge = document.createElement('div');
+    badge.className = 'rui-size-badge';
+    badge.title = pageSizeTip;
+    badge.innerHTML = `<span class="rui-bolt">⚡</span><span>${pageSize}</span>`;
+    document.body.appendChild(badge);
+  }
 
   if (enablePinch) {
     body.classList.add('rui-touch-3d');

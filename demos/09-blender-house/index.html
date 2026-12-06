@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>09 · Hawthorne House (Blender MCP) — Three.js Interactive Lab</title>
   <link rel="stylesheet" href="./style.css?v=1" />
+  <link rel="stylesheet" href="../../shared/responsive-ui.css" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="./hawthorne-house.glb.js"></script>
 </head>
-<body>
+<body class="rui-has-mobile-bar" data-rui-pinch="false" data-rui-size="815 KB (GLB 790 KB) · ~0.97 MB">
   <div id="canvas-container"></div>
 
   <!-- 左上角標題與返回 -->
@@ -62,5 +63,6 @@
   </div>
 
   <script src="./main.js?v=1"></script>
+  <script src="../../shared/responsive-ui.js"></script>
 </body>
 </html>
