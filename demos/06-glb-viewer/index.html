@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>06 · Blender GLB 模型檢視器 — Three.js Interactive Lab</title>
   <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="../../shared/responsive-ui.css" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/DRACOLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 </head>
-<body>
+<body data-rui-panels=".inspector">
   <div id="canvas-container"></div>
 
   <!-- 拖放提示遮罩 -->
@@ -77,5 +78,6 @@
   </aside>
 
   <script src="./main.js"></script>
+  <script src="../../shared/responsive-ui.js"></script>
 </body>
 </html>

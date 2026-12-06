@@ -5,7 +5,7 @@ const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(
-  44,
+  window.innerWidth < window.innerHeight ? 66 : 44,
   window.innerWidth / window.innerHeight,
   0.1,
   100
@@ -335,6 +335,7 @@ document.getElementById('btn-restart').addEventListener('click', initGame);
 document.getElementById('btn-play-again').addEventListener('click', initGame);
 
 window.addEventListener('resize', () => {
+  camera.fov = window.innerWidth < window.innerHeight ? 66 : 44;
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);

@@ -1,5 +1,5 @@
 // ==========================================
-// 08 · Blender MCP → GLB → Three.js 黑膠唱片機互動展示
+// 08 · Blender MCP → GLB → Three.js 黑膠唱片機（電腦＋手機自適應）
 // ==========================================
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
@@ -25,8 +25,19 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 
+// 判斷是否為手機／直向螢幕
+function isMobileLayout() {
+  return window.innerWidth <= 820;
+}
+
+function getAspectScale() {
+  const aspect = window.innerWidth / window.innerHeight;
+  // 直向手機自動拉遠鏡頭，確保整部唱片機完整顯示
+  return aspect < 1 ? Math.min(1.85, 1.12 / Math.max(aspect, 0.45)) : 1.0;
+}
+
 // ==========================================
-// 1. 程序化攝影棚反射環境（令黃銅與金屬自然反光）
+// 1. 程序化攝影棚反射環境
 // ==========================================
 function createStudioEnv() {
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -72,17 +83,14 @@ const rimLight = new THREE.DirectionalLight(0x6bb8ff, 0.9);
 rimLight.position.set(-6, 4, -5);
 scene.add(rimLight);
 
-// 真空管內部暖橘光點
 const tubeLight = new THREE.PointLight(0xff8a2b, 2.4, 6, 1.6);
 tubeLight.position.set(1.1, 1.35, -1.18);
-scene.add(tubeLight);
 
 const stageGroup = new THREE.Group();
-stageGroup.position.x = window.innerWidth > 820 ? 0.75 : 0;
+stageGroup.position.x = isMobileLayout() ? 0 : 0.75;
 scene.add(stageGroup);
 stageGroup.add(tubeLight);
 
-// 深色展示圓台
 const floor = new THREE.Mesh(
   new THREE.CylinderGeometry(4.2, 4.4, 0.14, 64),
   new THREE.MeshStandardMaterial({
@@ -95,7 +103,6 @@ floor.position.y = -0.07;
 floor.receiveShadow = true;
 stageGroup.add(floor);
 
-// 暖光微粒（營造黑膠室氛圍）
 const dustCount = 120;
 const dustPos = new Float32Array(dustCount * 3);
 for (let i = 0; i < dustCount; i++) {
@@ -169,103 +176,175 @@ function onGLBLoaded(gltf) {
 
   stageGroup.add(modelRoot);
 
-  // 啟動 Blender 內嵌的 360° 黑膠旋轉動畫
   if (gltf.animations && gltf.animations.length > 0) {
     mixer = new THREE.AnimationMixer(modelRoot);
     gltf.animations.forEach((clip) => {
-      const action = mixer.clipAction(clip);
-      action.play();
+      mixer.clipAction(clip).play();
     });
   }
 
-  metaPill.textContent = `Blender GLB • ${meshes} Meshes • ${Math.round(tris).toLocaleString()} Tris`;
+  metaPill.textContent = isMobileLayout()
+    ? `GLB • ${Math.round(tris).toLocaleString()} Tris`
+    : `Blender GLB • ${meshes} Meshes • ${Math.round(tris).toLocaleString()} Tris`;
 }
 
 function loadTurntableGLB() {
   const loader = new THREE.GLTFLoader();
 
-  // 若直接 Double Click (file://) 開啟，自動解碼內嵌 Base64 GLB（零 CORS 限制）
   if (window.location.protocol === 'file:' && window.EMBEDDED_GLB_BASE64) {
     const bin = atob(window.EMBEDDED_GLB_BASE64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     loader.parse(bytes.buffer, '', onGLBLoaded, (err) => console.error(err));
   } else {
-    loader.load(
-      './aurelia-turntable.glb',
-      onGLBLoaded,
-      undefined,
-      (err) => {
-        console.warn('Direct fetch failed, falling back to embedded GLB:', err);
-        if (window.EMBEDDED_GLB_BASE64) {
-          const bin = atob(window.EMBEDDED_GLB_BASE64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          loader.parse(bytes.buffer, '', onGLBLoaded);
-        }
+    loader.load('./aurelia-turntable.glb', onGLBLoaded, undefined, () => {
+      if (window.EMBEDDED_GLB_BASE64) {
+        const bin = atob(window.EMBEDDED_GLB_BASE64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        loader.parse(bytes.buffer, '', onGLBLoaded);
       }
-    );
+    });
   }
 }
 
 loadTurntableGLB();
 
 // ==========================================
-// 4. 鏡頭預設與 360° 拖曳控制
+// 4. 自適應鏡頭預設 + 單指旋轉 + 雙指縮放 (Pinch-to-Zoom)
 // ==========================================
 const CAM_PRESETS = {
   hero: { theta: 0.56, phi: 1.06, radius: 6.4, target: new THREE.Vector3(0.4, 0.55, 0) },
   top: { theta: 0.0, phi: 0.22, radius: 6.2, target: new THREE.Vector3(0.3, 0.6, 0) },
-  tubes: { theta: 0.88, phi: 1.18, radius: 3.1, target: new THREE.Vector3(1.55, 1.05, -1.05) },
+  tubes: { theta: 0.88, phi: 1.18, radius: 3.2, target: new THREE.Vector3(1.1, 1.05, -1.05) },
 };
+const CAM_ORDER = ['hero', 'top', 'tubes'];
+let currentCamKey = 'hero';
 
+const initScale = getAspectScale();
 const camCtrl = {
   theta: CAM_PRESETS.hero.theta,
   phi: CAM_PRESETS.hero.phi,
-  radius: CAM_PRESETS.hero.radius,
+  radius: CAM_PRESETS.hero.radius * initScale,
   targetTheta: CAM_PRESETS.hero.theta,
   targetPhi: CAM_PRESETS.hero.phi,
-  targetRadius: CAM_PRESETS.hero.radius,
-  target: CAM_PRESETS.hero.target.clone(),
-  desiredTarget: CAM_PRESETS.hero.target.clone(),
-  dragging: false,
-  lastX: 0,
-  lastY: 0,
+  targetRadius: CAM_PRESETS.hero.radius * initScale,
+  target: new THREE.Vector3(isMobileLayout() ? 0 : 0.4, 0.55, 0),
+  desiredTarget: new THREE.Vector3(isMobileLayout() ? 0 : 0.4, 0.55, 0),
 };
 
+function applyCameraPreset(key) {
+  const p = CAM_PRESETS[key];
+  if (!p) return;
+  currentCamKey = key;
+  const scale = getAspectScale();
+  camCtrl.targetTheta = p.theta;
+  camCtrl.targetPhi = p.phi;
+  camCtrl.targetRadius = p.radius * scale;
+  camCtrl.desiredTarget.copy(p.target);
+  if (isMobileLayout()) {
+    camCtrl.desiredTarget.x = key === 'tubes' ? 0.95 : 0;
+  }
+  document.querySelectorAll('#cam-btns .btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.cam === key);
+  });
+}
+
+// 支援多點觸控（單指旋轉 / 雙指縮放）+ 滑鼠拖曳
+const activePointers = new Map();
+let lastPinchDist = null;
+
 renderer.domElement.addEventListener('pointerdown', (e) => {
-  camCtrl.dragging = true;
-  camCtrl.lastX = e.clientX;
-  camCtrl.lastY = e.clientY;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  // 手機點擊畫布時，若抽屜開著就自動收起，方便睇模型
+  if (isMobileLayout() && panel.classList.contains('sheet-open')) {
+    closeMobileSheet();
+  }
 });
 
 window.addEventListener('pointermove', (e) => {
-  if (!camCtrl.dragging) return;
-  camCtrl.targetTheta -= (e.clientX - camCtrl.lastX) * 0.007;
-  camCtrl.targetPhi = Math.max(0.18, Math.min(1.48, camCtrl.targetPhi - (e.clientY - camCtrl.lastY) * 0.006));
-  camCtrl.lastX = e.clientX;
-  camCtrl.lastY = e.clientY;
+  if (!activePointers.has(e.pointerId)) return;
+  const prev = activePointers.get(e.pointerId);
+  const curr = { x: e.clientX, y: e.clientY };
+  activePointers.set(e.pointerId, curr);
+
+  if (activePointers.size === 1) {
+    const dx = curr.x - prev.x;
+    const dy = curr.y - prev.y;
+    camCtrl.targetTheta -= dx * 0.007;
+    camCtrl.targetPhi = Math.max(0.18, Math.min(1.48, camCtrl.targetPhi - dy * 0.006));
+  } else if (activePointers.size === 2) {
+    const pts = Array.from(activePointers.values());
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (lastPinchDist !== null) {
+      const delta = lastPinchDist - dist;
+      camCtrl.targetRadius = Math.max(2.4, Math.min(16, camCtrl.targetRadius + delta * 0.02));
+    }
+    lastPinchDist = dist;
+  }
 });
 
-window.addEventListener('pointerup', () => (camCtrl.dragging = false));
+function clearPointer(e) {
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) lastPinchDist = null;
+}
+window.addEventListener('pointerup', clearPointer);
+window.addEventListener('pointercancel', clearPointer);
 
 renderer.domElement.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault();
-    camCtrl.targetRadius = Math.max(2.4, Math.min(12, camCtrl.targetRadius + e.deltaY * 0.005));
+    camCtrl.targetRadius = Math.max(2.4, Math.min(16, camCtrl.targetRadius + e.deltaY * 0.005));
   },
   { passive: false }
 );
 
 // ==========================================
-// 5. UI 互動綁定
+// 5. UI 互動綁定（同步電腦版與手機快速列）
 // ==========================================
+const panel = document.getElementById('control-panel');
+const mobileBar = document.getElementById('mobile-bar');
 const btnPlay = document.getElementById('btn-play');
-btnPlay.addEventListener('click', () => {
-  isPlaying = !isPlaying;
+const mBtnPlay = document.getElementById('m-btn-play');
+const btnDesktopToggle = document.getElementById('btn-desktop-toggle');
+
+function syncPlayButtons() {
   btnPlay.classList.toggle('active', isPlaying);
   btnPlay.textContent = isPlaying ? '⏸ 暫停播放' : '▶ 播放黑膠';
+  mBtnPlay.textContent = isPlaying ? '⏸ 暫停' : '▶ 播放';
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  syncPlayButtons();
+}
+btnPlay.addEventListener('click', togglePlay);
+mBtnPlay.addEventListener('click', togglePlay);
+
+// 手機抽屜開合
+function openMobileSheet() {
+  panel.classList.add('sheet-open');
+  mobileBar.classList.add('hidden');
+}
+function closeMobileSheet() {
+  panel.classList.remove('sheet-open');
+  mobileBar.classList.remove('hidden');
+}
+document.getElementById('m-btn-sheet').addEventListener('click', openMobileSheet);
+document.getElementById('btn-close-sheet').addEventListener('click', closeMobileSheet);
+
+// 手機快速切換鏡頭
+document.getElementById('m-btn-cam').addEventListener('click', () => {
+  const nextIdx = (CAM_ORDER.indexOf(currentCamKey) + 1) % CAM_ORDER.length;
+  applyCameraPreset(CAM_ORDER[nextIdx]);
+});
+
+// 電腦版收起／顯示側邊面板
+btnDesktopToggle.addEventListener('click', () => {
+  const hidden = panel.classList.toggle('desktop-hidden');
+  btnDesktopToggle.textContent = hidden ? '顯示面板' : '收起面板';
+  stageGroup.position.x = hidden || isMobileLayout() ? 0 : 0.75;
 });
 
 const btnArm = document.getElementById('btn-arm');
@@ -295,16 +374,7 @@ document.getElementById('wood-swatches').addEventListener('click', (e) => {
 document.getElementById('cam-btns').addEventListener('click', (e) => {
   const b = e.target.closest('.btn');
   if (!b) return;
-  document.querySelectorAll('#cam-btns .btn').forEach((x) => x.classList.remove('active'));
-  b.classList.add('active');
-  const p = CAM_PRESETS[b.dataset.cam];
-  if (p) {
-    camCtrl.targetTheta = p.theta;
-    camCtrl.targetPhi = p.phi;
-    camCtrl.targetRadius = p.radius;
-    camCtrl.desiredTarget.copy(p.target);
-    if (window.innerWidth <= 820) camCtrl.desiredTarget.x = 0;
-  }
+  applyCameraPreset(b.dataset.cam);
 });
 
 const btnTubes = document.getElementById('btn-tubes');
@@ -328,11 +398,18 @@ btnWire.addEventListener('click', () => {
   }
 });
 
+// 視窗旋轉或改變大小時自動重新適配手機／電腦構圖
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  stageGroup.position.x = window.innerWidth > 820 ? 0.75 : 0;
+
+  const mobile = isMobileLayout();
+  stageGroup.position.x = mobile || panel.classList.contains('desktop-hidden') ? 0 : 0.75;
+  applyCameraPreset(currentCamKey);
+  if (!mobile) {
+    closeMobileSheet();
+  }
 });
 
 // ==========================================
@@ -346,25 +423,21 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
-  // 平滑加減速唱片播放（模擬真實轉盤慣性）
   const desiredSpeed = isPlaying && armDropped ? rpmSpeed : 0.0;
   currentSpeed += (desiredSpeed - currentSpeed) * Math.min(dt * 3.5, 1);
   if (mixer) {
     mixer.update(dt * currentSpeed);
   }
 
-  // 唱臂落針 / 抬起平滑動畫
   if (tonearmPivot) {
     const desiredArmRot = armDropped ? tonearmBaseRotY : tonearmBaseRotY - 0.34;
     tonearmPivot.rotation.y += (desiredArmRot - tonearmPivot.rotation.y) * Math.min(dt * 5, 1);
   }
 
-  // 木紋顏色平滑過渡
   if (woodMat) {
     woodMat.color.lerp(targetWoodColor, dt * 6);
   }
 
-  // 真空管暖橘燈絲呼吸光
   const pulse = tubesOn ? 2.2 + Math.sin(t * 3.2) * 0.25 : 0.0;
   tubeLight.intensity += (pulse - tubeLight.intensity) * Math.min(dt * 6, 1);
   filamentMats.forEach((m) => {
@@ -372,7 +445,6 @@ function animate() {
     m.emissiveIntensity += (targetEm - m.emissiveIntensity) * Math.min(dt * 6, 1);
   });
 
-  // 相機平滑阻尼
   const damp = Math.min(dt * 6, 1);
   camCtrl.theta += (camCtrl.targetTheta - camCtrl.theta) * damp;
   camCtrl.phi += (camCtrl.targetPhi - camCtrl.phi) * damp;

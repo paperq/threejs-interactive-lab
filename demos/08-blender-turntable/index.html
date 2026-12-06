@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>08 · Blender MCP 黑膠唱片機 — Three.js Interactive Lab</title>
   <link rel="stylesheet" href="./style.css" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -14,17 +14,31 @@
 
   <header class="topbar">
     <div class="topbar-left">
-      <a class="back-link" href="../../index.html">← 返回目錄</a>
+      <a class="back-link" href="../../index.html">← 目錄</a>
       <div class="brand">
         <span class="dot"></span>
-        <span>08 // BLENDER MCP → GLB → THREE.JS</span>
+        <span>08 // BLENDER MCP → GLB</span>
       </div>
     </div>
-    <div class="meta-pill" id="model-meta">GLB 277.8 KB • 載入中...</div>
+    <div class="topbar-right">
+      <div class="meta-pill" id="model-meta">載入 GLB 中...</div>
+      <button class="toggle-ui-btn" id="btn-desktop-toggle" title="隱藏／顯示控制面板">收起面板</button>
+    </div>
   </header>
 
-  <aside class="panel">
-    <p class="eyebrow">WORKFLOW B • BLENDER 4.3 MCP</p>
+  <!-- 手機版精簡底部快速列（預設顯示，不擋畫面） -->
+  <div class="mobile-bar" id="mobile-bar">
+    <button class="m-btn primary" id="m-btn-play">⏸ 暫停</button>
+    <button class="m-btn" id="m-btn-cam">切換視角</button>
+    <button class="m-btn accent" id="m-btn-sheet">⚙ 控制面板 ▲</button>
+  </div>
+
+  <!-- 控制面板（電腦版固定左側 / 手機版可收合抽屜） -->
+  <aside class="panel" id="control-panel">
+    <div class="panel-header">
+      <p class="eyebrow">WORKFLOW B • BLENDER 4.3 MCP</p>
+      <button class="close-sheet-btn" id="btn-close-sheet">收起 ▼</button>
+    </div>
     <h1>AURELIA MK-I<br /><span>真空管黑膠唱片機</span></h1>
     <p class="desc">
       由 AI 透過 <strong>Blender MCP</strong> 即時建模（真實 Bevel 倒角、41 個組件、內嵌旋轉動畫）並匯出 <code>.glb</code>，再喺 Three.js 加入互動控制。

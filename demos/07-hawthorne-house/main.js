@@ -6,7 +6,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x131b30, 0.015);
 
 const camera = new THREE.PerspectiveCamera(
-  42,
+  window.innerWidth < window.innerHeight ? 58 : 42,
   window.innerWidth / window.innerHeight,
   0.1,
   200
@@ -866,6 +866,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 });
 
 window.addEventListener('resize', () => {
+  camera.fov = window.innerWidth < window.innerHeight ? 58 : 42;
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
