@@ -27,7 +27,10 @@ container.appendChild(renderer.domElement);
 
 // 判斷是否為手機／直向螢幕
 function isMobileLayout() {
-  return window.innerWidth <= 820;
+  return (
+    window.innerWidth <= 960 ||
+    window.matchMedia('(hover: none) and (pointer: coarse)').matches
+  );
 }
 
 function getAspectScale() {
