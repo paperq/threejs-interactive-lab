@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>08 · Blender MCP 黑膠唱片機 — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="./aurelia-turntable.glb.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../index.html">← 返回目錄</a>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>08 // BLENDER MCP → GLB → THREE.JS</span>
+      </div>
+    </div>
+    <div class="meta-pill" id="model-meta">GLB 277.8 KB • 載入中...</div>
+  </header>
+
+  <aside class="panel">
+    <p class="eyebrow">WORKFLOW B • BLENDER 4.3 MCP</p>
+    <h1>AURELIA MK-I<br /><span>真空管黑膠唱片機</span></h1>
+    <p class="desc">
+      由 AI 透過 <strong>Blender MCP</strong> 即時建模（真實 Bevel 倒角、41 個組件、內嵌旋轉動畫）並匯出 <code>.glb</code>，再喺 Three.js 加入互動控制。
+    </p>
+
+    <div class="group">
+      <div class="label">唱片播放控制 Playback</div>
+      <div class="row">
+        <button class="btn primary active" id="btn-play">⏸ 暫停播放</button>
+        <button class="btn" id="btn-arm">唱臂：已落針</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">轉速 RPM</div>
+      <div class="row" id="rpm-btns">
+        <button class="btn active" data-rpm="1.0">33⅓ RPM</button>
+        <button class="btn" data-rpm="1.45">45 RPM</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">機身木紋 Finish</div>
+      <div class="swatches" id="wood-swatches">
+        <button class="swatch active" data-color="#3b1f10" title="胡桃木 Walnut" style="background:#5a3019"></button>
+        <button class="swatch" data-color="#17191f" title="曜石黑 Obsidian" style="background:#1c2028"></button>
+        <button class="swatch" data-color="#a67c52" title="淺楓木 Maple" style="background:#b98f63"></button>
+        <button class="swatch" data-color="#4e161d" title="酒紅漆 Burgundy" style="background:#6e202b"></button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">鏡頭視角 Camera</div>
+      <div class="row" id="cam-btns">
+        <button class="btn active" data-cam="hero">經典 3/4</button>
+        <button class="btn" data-cam="top">俯視黑膠</button>
+        <button class="btn" data-cam="tubes">真空管特寫</button>
+      </div>
+    </div>
+
+    <div class="group last">
+      <div class="row">
+        <button class="btn active" id="btn-tubes">真空管暖光：開</button>
+        <button class="btn" id="btn-wire">Blender 線框：關</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="bottom-hint">左鍵拖曳 360° 旋轉 · 滾輪縮放 · 模型檔：aurelia-turntable.glb</div>
+
+  <script src="./main.js"></script>
+</body>
+</html>
