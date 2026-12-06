@@ -182,7 +182,7 @@ function loadHouseGLB() {
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     loader.parse(bytes.buffer, '', onHouseLoaded, (err) => console.error(err));
   } else {
-    loader.load('./hawthorne-house.glb', onHouseLoaded, undefined, () => {
+    loader.load('./hawthorne-house.glb?v=2', onHouseLoaded, undefined, () => {
       if (window.EMBEDDED_HOUSE_GLB_B64) {
         const bin = atob(window.EMBEDDED_HOUSE_GLB_B64);
         const bytes = new Uint8Array(bin.length);
