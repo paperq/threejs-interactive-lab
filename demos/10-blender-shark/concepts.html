@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Shark Redesign Showroom — A / B / C 風格 3D 預覽</title>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+  <style>
+    :root {
+      --bg: #03111f;
+      --glass: rgba(8, 20, 36, 0.78);
+      --border: rgba(140, 225, 255, 0.18);
+      --text: #f0f8ff;
+      --muted: rgba(196, 224, 245, 0.76);
+      --accent: #22e3ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, #0a3454 0%, #04182b 52%, var(--bg) 100%);
+      color: var(--text);
+      font-family: "Inter", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    #canvas-wrap {
+      position: fixed; inset: 0; z-index: 0; cursor: grab; touch-action: none;
+    }
+    #canvas-wrap:active { cursor: grabbing; }
+
+    /* 頂部切換列 */
+    .topbar {
+      position: fixed; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; z-index: 15;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+    .back-link {
+      text-decoration: none; color: var(--text); font-size: 12px; font-weight: 700;
+      padding: 8px 14px; border-radius: 999px; background: var(--glass);
+      border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .tab-bar {
+      display: flex; gap: 6px; padding: 5px; border-radius: 999px;
+      background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .tab-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 8px 14px; border-radius: 999px; border: none;
+      background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+    .tab-btn.active {
+      background: var(--accent); color: #03111f;
+      box-shadow: 0 0 16px rgba(34, 227, 255, 0.45);
+    }
+    .tab-btn[data-view="B"].active { background: #ff5e7e; color: #fff; box-shadow: 0 0 16px rgba(255,94,126,0.5); }
+    .tab-btn[data-view="C"].active { background: #c084fc; color: #0b0618; box-shadow: 0 0 16px rgba(192,132,252,0.5); }
+    .tab-btn[data-view="ALL"].active { background: #f4dca3; color: #16120a; box-shadow: 0 0 16px rgba(244,220,163,0.45); }
+
+    /* 底部精簡資訊卡（不擋中央 3D 模型） */
+    .info-dock {
+      position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+      transform: translateX(-50%); z-index: 15;
+      width: min(680px, calc(100vw - 24px));
+      padding: 16px 20px; border-radius: 20px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); box-shadow: 0 18px 46px rgba(0,0,0,0.48);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .info-text { flex: 1; min-width: 0; }
+    .info-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.14em;
+      color: var(--accent); margin-bottom: 4px;
+    }
+    .info-dock h1 { font-size: 18px; margin-bottom: 4px; }
+    .info-dock p { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+    .info-actions { display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+    .act-btn {
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 9px 14px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08); color: var(--text); cursor: pointer;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .act-btn.primary {
+      border: none; background: linear-gradient(120deg, #00f5c4, #22e3ff); color: #03111f;
+    }
+    .act-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+    /* 三隻並列時的浮動標籤 */
+    .compare-labels {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%); z-index: 12;
+      display: none; gap: 10px; pointer-events: none;
+    }
+    .compare-labels.show { display: flex; }
+    .c-pill {
+      font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+      background: rgba(6, 18, 32, 0.72); border: 1px solid var(--border);
+    }
+
+    @media (max-width: 760px) {
+      .topbar { justify-content: center; gap: 8px; }
+      .tab-bar { width: 100%; justify-content: space-between; overflow-x: auto; }
+      .tab-btn { flex: 1; padding: 8px 6px; font-size: 11.5px; text-align: center; }
+      .info-dock {
+        flex-direction: column; align-items: stretch; gap: 10px; padding: 13px 15px;
+      }
+      .info-dock h1 { font-size: 16px; }
+      .info-dock p { font-size: 11.5px; }
+      .info-actions { flex-direction: row; }
+      .act-btn { flex: 1; text-align: center; padding: 9px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="./index.html">← 返回 Demo 10</a>
+    <div class="tab-bar" id="tab-bar">
+      <button class="tab-btn active" data-view="ALL">並列對比 A/B/C</button>
+      <button class="tab-btn" data-view="A">方案 A 寫實戰損</button>
+      <button class="tab-btn" data-view="B">方案 B 賽博機械</button>
+      <button class="tab-btn" data-view="C">方案 C 發光長尾</button>
+    </div>
+  </header>
+
+  <div class="compare-labels show" id="compare-labels">
+    <span class="c-pill" style="color:#6ce5ff">左：A 寫實大白鯊</span>
+    <span class="c-pill" style="color:#ff7b98">中：B 賽博機械鯊</span>
+    <span class="c-pill" style="color:#d8a4ff">右：C 發光長尾鯊</span>
+  </div>
+
+  <section class="info-dock">
+    <div class="info-text">
+      <span class="info-tag" id="info-tag">CONCEPT COMPARISON • 3D SHOWROOM</span>
+      <h1 id="info-title">A / B / C 三種鯊魚風格同場對比</h1>
+      <p id="info-desc">拖曳 360° 旋轉、雙指／滾輪縮放！點上方分頁可以單獨放大檢視每個方案並試玩專屬特效，揀定後話我知 A、B 定 C，我就喺 Blender 精雕完整版。</p>
+    </div>
+    <div class="info-actions">
+      <button class="act-btn primary" id="btn-fx">✨ 觸發全部專屬特效</button>
+      <button class="act-btn" id="btn-rot">自動旋轉：開</button>
+    </div>
+  </section>
+
+  <script>
+    // ==========================================
+    // 1. 基礎場景、相機、Bloom 後製
+    // ==========================================
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x03111f);
+    scene.fog = new THREE.FogExp2(0x03111f, 0.028);
+
+    const isMobile = () => window.innerWidth <= 760;
+    const camera = new THREE.PerspectiveCamera(
+      isMobile() ? 54 : 44,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      120
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    wrap.appendChild(renderer.domElement);
+
+    let composer = null;
+    if (THREE.EffectComposer && THREE.UnrealBloomPass) {
+      composer = new THREE.EffectComposer(renderer);
+      composer.addPass(new THREE.RenderPass(scene, camera));
+      composer.addPass(new THREE.UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight), 0.7, 0.5, 0.62
+      ));
+    }
+
+    // 攝影棚金屬反射環境 + 水下燈光
+    (function makeEnv() {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const es = new THREE.Scene();
+      es.background = new THREE.Color(0x061b30);
+      const p1 = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshBasicMaterial({ color: 0x7beeff, side: THREE.DoubleSide }));
+      p1.position.set(0, 8, 2); p1.rotation.x = Math.PI / 2; es.add(p1);
+      const p2 = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshBasicMaterial({ color: 0xff6fa0, side: THREE.DoubleSide }));
+      p2.position.set(-8, 1, 5); p2.lookAt(0, 0, 0); es.add(p2);
+      scene.environment = pmrem.fromScene(es, 0.05).texture;
+      pmrem.dispose();
+    })();
+
+    scene.add(new THREE.HemisphereLight(0x8ae8ff, 0x051526, 1.0));
+    const keyL = new THREE.DirectionalLight(0xc2f5ff, 2.0);
+    keyL.position.set(6, 14, 8);
+    scene.add(keyL);
+    const rimL = new THREE.DirectionalLight(0x38d9ff, 1.1);
+    rimL.position.set(-8, -3, -8);
+    scene.add(rimL);
+
+    // 展廳水下光環地板 + 浮游粒子
+    const gridRing = new THREE.Mesh(
+      new THREE.RingGeometry(4.8, 4.92, 64),
+      new THREE.MeshBasicMaterial({ color: 0x22e3ff, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+    );
+    gridRing.rotation.x = -Math.PI / 2;
+    gridRing.position.y = -2.2;
+    scene.add(gridRing);
+
+    const pCount = 220;
+    const pPos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 26;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const motes = new THREE.Points(pGeo, new THREE.PointsMaterial({
+      color: 0x8beeff, size: 0.075, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    scene.add(motes);
+
+    // 共用時間 Uniform
+    const uTime = { value: 0 };
+
+    // 輔助函式：用多段橢圓建立流線型鯊魚機身 BufferGeometry (沿 Z 軸，+Z 為吻部，-Z 為尾柄)
+    function createLoftedBody(profile, segs = 24, uvFunc = null) {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      profile.forEach(([z, rx, ryTop, ryBot, yc], ri) => {
+        const u = ri / (profile.length - 1);
+        for (let s = 0; s <= segs; s++) {
+          const ang = (s / segs) * Math.PI * 2;
+          const x = Math.cos(ang) * rx;
+          const sa = Math.sin(ang);
+          const y = yc + (sa >= 0 ? sa * ryTop : sa * ryBot);
+          positions.push(x, y, z);
+          const v = uvFunc ? uvFunc(x, y, z, sa) : (sa * 0.5 + 0.5);
+          uvs.push(u, v);
+        }
+      });
+
+      const stride = segs + 1;
+      for (let i = 0; i < profile.length - 1; i++) {
+        for (let s = 0; s < segs; s++) {
+          const a = i * stride + s;
+          const b = a + 1;
+          const c = (i + 1) * stride + s;
+          const d = c + 1;
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createFinShape(pts2d, depth = 0.08) {
+      const shape = new THREE.Shape();
+      pts2d.forEach(([x, y], i) => (i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y)));
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: depth * 0.35, bevelSize: depth * 0.35, bevelSegments: 2 });
+      geo.translate(0, 0, -depth / 2);
+      return geo;
+    }
+
+    // ==========================================
+    // 2. 建立方案 A：寫實電影級・戰損大白鯊（含張口咬合下顎＋疤痕紋理）
+    // ==========================================
+    function buildConceptA() {
+      const grp = new THREE.Group();
+
+      // 繪製寫實戰損斑駁大白鯊皮膚貼圖
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0.0, '#dde6ee');
+      g.addColorStop(0.42, '#cfdbe6');
+      g.addColorStop(0.54, '#324c63');
+      g.addColorStop(1.0, '#17293b');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 256);
+      // 斑駁皮膚紋理
+      for (let i = 0; i < 420; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(15,30,45,0.12)' : 'rgba(180,220,245,0.08)';
+        ctx.beginPath();
+        ctx.ellipse(Math.random() * 512, 115 + Math.random() * 140, 8 + Math.random() * 26, 3 + Math.random() * 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 3 道戰損白色斜疤痕
+      ctx.strokeStyle = 'rgba(225, 238, 248, 0.72)';
+      ctx.lineWidth = 2.6;
+      for (let s = 0; s < 3; s++) {
+        ctx.beginPath();
+        ctx.moveTo(185 + s * 14, 155);
+        ctx.lineTo(205 + s * 14, 198);
+        ctx.stroke();
+      }
+      const skinTex = new THREE.CanvasTexture(c);
+      const skinMat = new THREE.MeshPhysicalMaterial({
+        map: skinTex, roughness: 0.24, metalness: 0.06, clearcoat: 0.65, clearcoatRoughness: 0.14
+      });
+      const finMat = new THREE.MeshPhysicalMaterial({
+        color: 0x243b50, roughness: 0.26, clearcoat: 0.6
+      });
+
+      const bodyProf = [
+        [ 2.25, 0.03, 0.03, 0.02, 0.08],
+        [ 1.95, 0.22, 0.16, 0.06, 0.08],
+        [ 1.50, 0.42, 0.32, 0.18, 0.04],
+        [ 0.90, 0.56, 0.46, 0.34, 0.00],
+        [ 0.25, 0.58, 0.50, 0.38, 0.00],
+        [-0.45, 0.46, 0.41, 0.30, 0.02],
+        [-1.15, 0.28, 0.26, 0.19, 0.03],
+        [-1.80, 0.13, 0.14, 0.10, 0.03],
+        [-2.20, 0.05, 0.07, 0.05, 0.03],
+      ];
+      const body = new THREE.Mesh(createLoftedBody(bodyProf, 28), skinMat);
+      grp.add(body);
+
+      // 主背鰭（轉到 YZ 平面）
+      const dorsal = new THREE.Mesh(createFinShape([[0.45, 0.38], [-0.08, 1.28], [-0.36, 1.08], [-0.28, 0.36]], 0.07), finMat);
+      dorsal.rotation.y = Math.PI / 2;
+      grp.add(dorsal);
+
+      // 左右寬大胸鰭
+      [-1, 1].forEach((s) => {
+        const pec = new THREE.Mesh(createFinShape([[0.4, 0.0], [1.48, -0.58], [1.18, -0.82], [0.35, -0.45]], 0.06), finMat);
+        pec.rotation.x = Math.PI / 2;
+        pec.position.set(0, -0.18, 0.88);
+        pec.scale.x = s;
+        pec.rotation.z = s * 0.22;
+        grp.add(pec);
+      });
+
+      // 可擺動尾部群組
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(0, 0.03, -2.05);
+      const tailFin = new THREE.Mesh(createFinShape([[0.15, 0.05], [-0.85, 1.15], [-0.62, 0.0], [-0.72, -0.85], [0.1, -0.05]], 0.06), finMat);
+      tailFin.rotation.y = Math.PI / 2;
+      tailPivot.add(tailFin);
+      grp.add(tailPivot);
+
+      // 獨立可動下顎＋鋸齒白牙（預覽咬合動畫！）
+      const jawPivot = new THREE.Group();
+      jawPivot.position.set(0, -0.10, 1.48);
+      const lowerJaw = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.13, 0.62),
+        new THREE.MeshStandardMaterial({ color: 0xd5dfe8, roughness: 0.35 })
+      );
+      lowerJaw.position.set(0, -0.04, 0.25);
+      jawPivot.add(lowerJaw);
+
+      const mouthRed = new THREE.Mesh(
+        new THREE.BoxGeometry(0.40, 0.08, 0.54),
+        new THREE.MeshStandardMaterial({ color: 0x6b1722, roughness: 0.45 })
+      );
+      mouthRed.position.set(0, 0.03, 0.22);
+      jawPivot.add(mouthRed);
+
+      const toothMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf2, roughness: 0.2 });
+      for (let i = -3; i <= 3; i++) {
+        const t = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.085, 4), toothMat);
+        t.position.set(i * 0.058, 0.075, 0.48 - Math.abs(i) * 0.045);
+        jawPivot.add(t);
+        const ut = t.clone();
+        ut.rotation.x = Math.PI;
+        ut.position.set(i * 0.062, -0.04, 1.98 - Math.abs(i) * 0.05);
+        grp.add(ut);
+      }
+      grp.add(jawPivot);
+
+      // 雙眼＋5道立體鰓裂
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x090c12, roughness: 0.1 });
+      [-1, 1].forEach((s) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 14), darkMat);
+        eye.position.set(s * 0.33, 0.16, 1.62);
+        grp.add(eye);
+        for (let g = 0; g < 5; g++) {
+          const slit = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.025), darkMat);
+          slit.position.set(s * (0.49 + g * 0.01), 0.02, 1.06 - g * 0.11);
+          grp.add(slit);
+        }
+      });
+
+      grp.userData = { tailPivot, jawPivot, biteTime: 0 };
+      return grp;
+    }
+
+    // ==========================================
+    // 3. 建立方案 B：賽博龐克・發光機械鯊（多層稜角裝甲 + 霓虹反應爐 + 可換燈色）
+    // ==========================================
+    function buildConceptB() {
+      const grp = new THREE.Group();
+      const armorMat = new THREE.MeshStandardMaterial({
+        color: 0x181c26, metalness: 0.88, roughness: 0.26, flatShading: true
+      });
+      const chromeMat = new THREE.MeshStandardMaterial({
+        color: 0x8d99ae, metalness: 0.95, roughness: 0.16
+      });
+      const neonMat = new THREE.MeshStandardMaterial({
+        color: 0x00f5ff, emissive: new THREE.Color(0x00f5ff), emissiveIntensity: 2.6, roughness: 0.2
+      });
+
+      // 稜角隱形戰機感機械機身（segs=8 呈現硬朗切面裝甲！）
+      const mechProf = [
+        [ 2.35, 0.04, 0.03, 0.03, 0.06],
+        [ 1.85, 0.30, 0.22, 0.14, 0.05],
+        [ 1.20, 0.54, 0.42, 0.28, 0.02],
+        [ 0.35, 0.62, 0.48, 0.34, 0.00],
+        [-0.55, 0.46, 0.38, 0.26, 0.02],
+        [-1.35, 0.24, 0.22, 0.16, 0.03],
+        [-2.05, 0.12, 0.12, 0.10, 0.03],
+      ];
+      grp.add(new THREE.Mesh(createLoftedBody(mechProf, 8), armorMat));
+
+      // 胸腹發光能量核線條＋霓虹鰓裂散熱口
+      [-1, 1].forEach((s) => {
+        // 發光光學掃描眼
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.34), neonMat);
+        visor.position.set(s * 0.34, 0.14, 1.56);
+        visor.rotation.y = s * -0.25;
+        grp.add(visor);
+
+        // 4 道發光散熱鰓裂
+        for (let g = 0; g < 4; g++) {
+          const vent = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.05), neonMat);
+          vent.position.set(s * (0.53 + g * 0.015), 0.02, 0.95 - g * 0.16);
+          grp.add(vent);
+        }
+
+        // 裝甲刀鋒胸鰭＋霓虹前緣燈條
+        const wing = new THREE.Mesh(createFinShape([[0.4, 0.0], [1.55, -0.52], [1.25, -0.78], [0.35, -0.42]], 0.06), armorMat);
+        wing.rotation.x = Math.PI / 2;
+        wing.position.set(0, -0.14, 0.85);
+        wing.scale.x = s;
+        grp.add(wing);
+
+        const edgeLight = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.035, 0.045), neonMat);
+        edgeLight.position.set(s * 0.96, -0.14, 0.62);
+        edgeLight.rotation.y = s * 0.42;
+        grp.add(edgeLight);
+      });
+
+      // 裝甲背鰭＋頂部能量線
+      const dorsal = new THREE.Mesh(createFinShape([[0.5, 0.42], [-0.15, 1.32], [-0.4, 1.05], [-0.3, 0.38]], 0.08), armorMat);
+      dorsal.rotation.y = Math.PI / 2;
+      grp.add(dorsal);
+      const dorsalGlow = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.72, 0.05), neonMat);
+      dorsalGlow.position.set(0, 0.84, 0.05);
+      dorsalGlow.rotation.x = -0.52;
+      grp.add(dorsalGlow);
+
+      // 腹部能量反應爐核心
+      const reactor = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 16), neonMat);
+      reactor.position.set(0, -0.34, 0.55);
+      grp.add(reactor);
+
+      // 機械分段式尾節＋尾部能量推進器
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(0, 0.03, -1.95);
+      for (let i = 0; i < 3; i++) {
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.14 - i * 0.025, 0.16 - i * 0.025, 0.22, 8), chromeMat);
+        seg.rotation.x = Math.PI / 2;
+        seg.position.z = -0.15 - i * 0.24;
+        tailPivot.add(seg);
+      }
+      const tailBlade = new THREE.Mesh(createFinShape([[0.05, 0.06], [-0.95, 1.2], [-0.62, 0.0], [-0.75, -0.88], [0.05, -0.06]], 0.06), armorMat);
+      tailBlade.rotation.y = Math.PI / 2;
+      tailBlade.position.z = -0.75;
+      tailPivot.add(tailBlade);
+
+      const thruster = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 12), neonMat);
+      thruster.rotation.x = -Math.PI / 2;
+      thruster.position.set(0, 0.02, -1.15);
+      tailPivot.add(thruster);
+      grp.add(tailPivot);
+
+      grp.userData = { tailPivot, neonMat, thruster, colorIdx: 0 };
+      return grp;
+    }
+
+    // ==========================================
+    // 4. 建立方案 C：奇幻深海・生物發光長尾幽靈鯊（阿凡達深海美學 + 超長飄逸鐮刀尾）
+    // ==========================================
+    function buildConceptC() {
+      const grp = new THREE.Group();
+
+      // 自訂 GLSL 生物發光 Fresnel + 流動脈衝光紋 Shader！
+      const bioUniforms = {
+        uTime,
+        uPulseBoost: { value: 0.0 },
+      };
+
+      const bioMat = new THREE.ShaderMaterial({
+        uniforms: bioUniforms,
+        transparent: true,
+        vertexShader: /* glsl */ `
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec3 vLocalPos;
+          void main() {
+            vLocalPos = position;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vNormal = normalize(mat3(modelMatrix) * normal);
+            vViewDir = normalize(cameraPosition - wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uPulseBoost;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec3 vLocalPos;
+          void main() {
+            float fres = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewDir))), 2.2);
+            // 身體兩側由頭向尾流動嘅生物發光條紋與星點
+            float wave = 0.5 + 0.5 * sin(vLocalPos.z * 3.8 + uTime * 3.5);
+            float dots = smoothstep(0.76, 0.96, sin(vLocalPos.z * 11.0) * cos(vLocalPos.y * 14.0));
+            float lateralBand = smoothstep(0.28, 0.0, abs(vLocalPos.y - 0.05));
+
+            vec3 deepBody = vec3(0.04, 0.09, 0.24);
+            vec3 glowCyan = vec3(0.05, 0.95, 1.0);
+            vec3 glowViolet = vec3(0.76, 0.32, 1.0);
+            vec3 bioCol = mix(glowCyan, glowViolet, 0.5 + 0.5 * sin(vLocalPos.z * 0.8 - uTime));
+
+            float pulse = (0.55 + 0.45 * wave) + uPulseBoost * 1.4;
+            vec3 col = deepBody + bioCol * (fres * 1.35 + dots * lateralBand * 1.6 * pulse);
+            gl_FragColor = vec4(col, 0.92);
+          }
+        `,
+      });
+
+      const ribbonFinMat = new THREE.ShaderMaterial({
+        uniforms: bioUniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        vertexShader: /* glsl */ `
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec3 vPos;
+          void main() {
+            vPos = position;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vNormal = normalize(mat3(modelMatrix) * normal);
+            vViewDir = normalize(cameraPosition - wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uPulseBoost;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec3 vPos;
+          void main() {
+            float fres = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewDir))), 1.6);
+            vec3 col = mix(vec3(0.0, 0.95, 1.0), vec3(0.82, 0.35, 1.0), 0.5 + 0.5 * sin(vPos.y * 1.8 - uTime * 2.0));
+            float glow = 0.55 + fres * 1.2 + uPulseBoost * 1.0;
+            gl_FragColor = vec4(col * glow, 0.52 + fres * 0.4);
+          }
+        `,
+      });
+
+      // 修長優雅身形
+      const sleekProf = [
+        [ 2.20, 0.03, 0.03, 0.02, 0.06],
+        [ 1.75, 0.24, 0.18, 0.12, 0.05],
+        [ 1.05, 0.44, 0.35, 0.26, 0.02],
+        [ 0.25, 0.46, 0.38, 0.28, 0.00],
+        [-0.65, 0.34, 0.29, 0.20, 0.02],
+        [-1.45, 0.18, 0.16, 0.12, 0.03],
+        [-2.10, 0.07, 0.08, 0.06, 0.03],
+      ];
+      grp.add(new THREE.Mesh(createLoftedBody(sleekProf, 28), bioMat));
+
+      // 飄逸半透明發光背鰭 & 寬長胸鰭
+      const dorsal = new THREE.Mesh(createFinShape([[0.45, 0.32], [-0.25, 1.38], [-0.52, 0.95], [-0.25, 0.30]], 0.035), ribbonFinMat);
+      dorsal.rotation.y = Math.PI / 2;
+      grp.add(dorsal);
+
+      [-1, 1].forEach((s) => {
+        const wing = new THREE.Mesh(createFinShape([[0.32, 0.0], [1.85, -0.75], [1.45, -1.02], [0.28, -0.42]], 0.03), ribbonFinMat);
+        wing.rotation.x = Math.PI / 2;
+        wing.position.set(0, -0.14, 0.78);
+        wing.scale.x = s;
+        grp.add(wing);
+
+        // 發光青瞳
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), new THREE.MeshBasicMaterial({ color: 0x70ffff }));
+        eye.position.set(s * 0.26, 0.13, 1.58);
+        grp.add(eye);
+      });
+
+      // 標誌性超長飄逸長尾鯊鐮刀尾鰭（長度接近全身！）
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(0, 0.03, -2.0);
+      const longTail = new THREE.Mesh(
+        createFinShape([[0.1, 0.05], [-1.35, 1.45], [-2.25, 1.72], [-1.65, 1.05], [-0.65, -0.02], [-0.72, -0.68], [0.08, -0.04]], 0.035),
+        ribbonFinMat
+      );
+      longTail.rotation.y = Math.PI / 2;
+      tailPivot.add(longTail);
+      grp.add(tailPivot);
+
+      grp.userData = { tailPivot, bioUniforms };
+      return grp;
+    }
+
+    const sharkA = buildConceptA();
+    const sharkB = buildConceptB();
+    const sharkC = buildConceptC();
+    scene.add(sharkA, sharkB, sharkC);
+
+    // ==========================================
+    // 5. 視圖切換邏輯（ALL 並列對比 / A / B / C）
+    // ==========================================
+    const META = {
+      ALL: {
+        tag: 'CONCEPT COMPARISON • 3D SHOWROOM',
+        title: 'A / B / C 三種鯊魚風格同場對比',
+        desc: '左：A 寫實戰損大白鯊｜中：B 賽博機械鯊｜右：C 生物發光長尾鯊。點上方分頁可單獨放大檢視並測試專屬特效！',
+        btn: '✨ 觸發全部專屬特效',
+      },
+      A: {
+        tag: 'OPTION A • REALISTIC APEX GREAT WHITE',
+        title: '方案 A｜寫實電影級・戰損大白鯊',
+        desc: '高精度肌肉流線造型、2K 斑駁疤痕皮膚貼圖、雙排鋸齒白牙，並額外加裝「獨立下顎骨骼」支援真實張口咬合動畫！',
+        btn: '🦷 預覽張口咬合',
+      },
+      B: {
+        tag: 'OPTION B • CYBERPUNK MECHA SHARK',
+        title: '方案 B｜賽博龐克・發光機械鯊',
+        desc: '多層倒角鈦金屬裝甲、鏤空反應爐、發光霓虹散熱鰓裂、分段機械尾鰭與推進光焰，配合 Bloom 泛光極具科幻感！',
+        btn: '🎨 切換霓虹燈色',
+      },
+      C: {
+        tag: 'OPTION C • BIOLUMINESCENT ABYSSAL SHARK',
+        title: '方案 C｜奇幻深海・生物發光長尾鯊',
+        desc: '阿凡達深海奇幻美學：纖長優雅體態＋超長飄逸鐮刀尾鰭＋半透明發光鰭邊與呼吸星紋，配發光水母群最夢幻！',
+        btn: '🌌 觸發全身光波脈衝',
+      },
+    };
+
+    let currentView = 'ALL';
+    let autoRotate = true;
+    const camCtrl = {
+      theta: 0.42, phi: 1.24, radius: isMobile() ? 16.5 : 11.8,
+      targetTheta: 0.42, targetPhi: 1.24, targetRadius: isMobile() ? 16.5 : 11.8,
+    };
+
+    const MECH_COLORS = [0x00f5ff, 0xff2a5f, 0xb84dff, 0x00ff88];
+
+    function setView(v) {
+      currentView = v;
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
+      document.getElementById('compare-labels').classList.toggle('show', v === 'ALL');
+
+      const m = META[v];
+      document.getElementById('info-tag').textContent = m.tag;
+      document.getElementById('info-title').textContent = m.title;
+      document.getElementById('info-desc').textContent = m.desc;
+      document.getElementById('btn-fx').textContent = m.btn;
+
+      if (v === 'ALL') {
+        sharkA.visible = sharkB.visible = sharkC.visible = true;
+        camCtrl.targetRadius = isMobile() ? 16.5 : 11.8;
+        camCtrl.targetTheta = 0.25;
+      } else {
+        sharkA.visible = v === 'A';
+        sharkB.visible = v === 'B';
+        sharkC.visible = v === 'C';
+        camCtrl.targetRadius = isMobile() ? 9.2 : 6.4;
+        camCtrl.targetTheta = 0.85;
+      }
+    }
+
+    document.getElementById('tab-bar').addEventListener('click', (e) => {
+      const b = e.target.closest('.tab-btn');
+      if (b) setView(b.dataset.view);
+    });
+
+    document.getElementById('btn-fx').addEventListener('click', () => {
+      if (currentView === 'A' || currentView === 'ALL') {
+        sharkA.userData.biteTime = 1.4;
+      }
+      if (currentView === 'B' || currentView === 'ALL') {
+        sharkB.userData.colorIdx = (sharkB.userData.colorIdx + 1) % MECH_COLORS.length;
+        const c = MECH_COLORS[sharkB.userData.colorIdx];
+        sharkB.userData.neonMat.color.setHex(c);
+        sharkB.userData.neonMat.emissive.setHex(c);
+      }
+      if (currentView === 'C' || currentView === 'ALL') {
+        sharkC.userData.bioUniforms.uPulseBoost.value = 1.0;
+      }
+    });
+
+    const btnRot = document.getElementById('btn-rot');
+    btnRot.addEventListener('click', () => {
+      autoRotate = !autoRotate;
+      btnRot.textContent = autoRotate ? '自動旋轉：開' : '自動旋轉：關';
+    });
+
+    // 觸控旋轉＋雙指縮放
+    const ptrs = new Map();
+    let lastDist = null;
+    renderer.domElement.addEventListener('pointerdown', (e) => ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }));
+    window.addEventListener('pointermove', (e) => {
+      if (!ptrs.has(e.pointerId)) return;
+      const prev = ptrs.get(e.pointerId);
+      const curr = { x: e.clientX, y: e.clientY };
+      ptrs.set(e.pointerId, curr);
+      if (ptrs.size === 1) {
+        camCtrl.targetTheta -= (curr.x - prev.x) * 0.007;
+        camCtrl.targetPhi = Math.max(0.35, Math.min(1.5, camCtrl.targetPhi - (curr.y - prev.y) * 0.006));
+      } else if (ptrs.size === 2) {
+        const arr = Array.from(ptrs.values());
+        const d = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+        if (lastDist !== null) camCtrl.targetRadius = Math.max(4, Math.min(24, camCtrl.targetRadius + (lastDist - d) * 0.03));
+        lastDist = d;
+      }
+    });
+    const endP = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) lastDist = null; };
+    window.addEventListener('pointerup', endP);
+    window.addEventListener('pointercancel', endP);
+    renderer.domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camCtrl.targetRadius = Math.max(4, Math.min(24, camCtrl.targetRadius + e.deltaY * 0.008));
+    }, { passive: false });
+
+    window.addEventListener('resize', () => {
+      camera.fov = isMobile() ? 54 : 44;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ==========================================
+    // 6. 主動畫迴圈
+    // ==========================================
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      uTime.value = t;
+
+      if (autoRotate && ptrs.size === 0) {
+        camCtrl.targetTheta += dt * 0.25;
+      }
+
+      // 目標位置平滑排列（ALL 並列時分佈於 X = -4.2 / 0 / +4.2，單看時置中於 X = 0）
+      const targetPosA = currentView === 'ALL' ? -4.2 : 0;
+      const targetPosB = 0;
+      const targetPosC = currentView === 'ALL' ? 4.2 : 0;
+      sharkA.position.x += (targetPosA - sharkA.position.x) * Math.min(dt * 7, 1);
+      sharkB.position.x += (targetPosB - sharkB.position.x) * Math.min(dt * 7, 1);
+      sharkC.position.x += (targetPosC - sharkC.position.x) * Math.min(dt * 7, 1);
+
+      // 輕微水下懸浮與擺尾游動
+      [sharkA, sharkB, sharkC].forEach((s, i) => {
+        s.position.y = Math.sin(t * 1.6 + i * 1.8) * 0.18 + 0.25;
+        s.rotation.y = Math.sin(t * 2.2 + i * 1.2) * 0.06;
+        s.userData.tailPivot.rotation.y = Math.sin(t * 3.8 + i * 1.5) * 0.36;
+      });
+
+      // A 咬合動畫
+      if (sharkA.userData.biteTime > 0) {
+        sharkA.userData.biteTime = Math.max(0, sharkA.userData.biteTime - dt);
+        const bt = sharkA.userData.biteTime;
+        sharkA.userData.jawPivot.rotation.x = Math.sin(bt * Math.PI * 2.1) * 0.42;
+      } else {
+        sharkA.userData.jawPivot.rotation.x += (0.04 + Math.sin(t * 2) * 0.03 - sharkA.userData.jawPivot.rotation.x) * dt * 6;
+      }
+
+      // B 推進器呼吸閃動
+      sharkB.userData.thruster.scale.set(1, 0.85 + Math.sin(t * 12) * 0.22, 1);
+
+      // C 光波衰減
+      if (sharkC.userData.bioUniforms.uPulseBoost.value > 0.005) {
+        sharkC.userData.bioUniforms.uPulseBoost.value = Math.max(0, sharkC.userData.bioUniforms.uPulseBoost.value - dt * 0.9);
+      }
+
+      const damp = Math.min(dt * 6, 1);
+      camCtrl.theta += (camCtrl.targetTheta - camCtrl.theta) * damp;
+      camCtrl.phi += (camCtrl.targetPhi - camCtrl.phi) * damp;
+      camCtrl.radius += (camCtrl.targetRadius - camCtrl.radius) * damp;
+
+      camera.position.set(
+        camCtrl.radius * Math.sin(camCtrl.phi) * Math.sin(camCtrl.theta),
+        camCtrl.radius * Math.cos(camCtrl.phi) + 0.2,
+        camCtrl.radius * Math.sin(camCtrl.phi) * Math.cos(camCtrl.theta)
+      );
+      camera.lookAt(0, 0.15, 0);
+
+      motes.rotation.y += dt * 0.03;
+
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
+    }
+
+    setView('ALL');
+    animate();
+  </script>
+</body>
+</html>
