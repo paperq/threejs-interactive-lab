@@ -12,4 +12,5 @@
 - `demos/06-glb-viewer/index.html` — **06｜Blender GLB 模型檢視器**（拖放 `.glb` 載入、支援 Draco、自動檢查 5～10 萬面建議上限）
 - `demos/07-hawthorne-house/index.html` — **07｜Hawthorne House 3D 建築展示**（程序化兩層別墅庭院、Daylight/Sunset/Night 三種光影切換、暖光壁燈與螢火蟲粒子）
 - `demos/08-blender-turntable/index.html` — **08｜AURELIA 真空管黑膠唱片機（Blender MCP）**（由 Blender 4.3 MCP 直接建模並匯出 277KB `.glb` 連旋轉動畫，Three.js 互動播放、唱臂起落、木紋換色與真空管暖光）
-- `demos/09-blender-house/index.html` — **09｜Hawthorne House（Blender MCP 版）**（與 Demo 07 同主題對比：由 Blender 4.3 MCP 建立 349 個倒角組件匯出 `.glb`，結合 Three.js 日夜光影、線框檢視與手機自適應介面）
+- `demos/09-blender-house/index.html` — **09｜Hawthorne House（Blender MCP + PBR 貼圖版）**（由 Blender 4.3 MCP 建立 349 個倒角組件＋5 套 Poly Haven 1K PBR 貼圖匯出 WebP `.glb`）
+- `demos/10-blender-shark/index.html` — **10｜深海互動游動大白鯊（Blender 骨架動畫）**（Blender 4.3 有機建模＋7 節脊椎骨架綁定與 S 型游動動畫，僅 198 KB `.glb`，結合深海光柱、180 條閃避魚群與骨骼透視模式）

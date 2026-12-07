@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>10 · 深海互動游動鯊魚 (Blender 骨架動畫) — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css?v=1" />
+  <link rel="stylesheet" href="../../shared/responsive-ui.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="./great-white-shark.glb.js"></script>
+</head>
+<body class="rui-has-mobile-bar" data-rui-pinch="false" data-rui-size="222 KB (GLB 198 KB) · ~0.38 MB">
+  <div id="canvas-container"></div>
+
+  <!-- 頂部列 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../index.html">← 目錄</a>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>10 // BLENDER RIGGED SHARK</span>
+      </div>
+    </div>
+    <div class="meta-pill" id="model-meta">GLB 198 KB • 載入中...</div>
+  </header>
+
+  <!-- 手機版極簡底部快速列 -->
+  <div class="mobile-bar" id="mobile-bar">
+    <button class="m-btn active" id="m-btn-mode">🎯 追隨模式</button>
+    <button class="m-btn boost" id="m-btn-boost">⚡ 衝刺</button>
+    <button class="m-btn accent" id="m-btn-sheet">⚙ 控制 ▲</button>
+  </div>
+
+  <!-- 控制面板（電腦固定左側 / 手機可收合抽屜） -->
+  <aside class="panel" id="control-panel">
+    <div class="sheet-bar">
+      <p class="eyebrow">WORKFLOW B • BLENDER RIGGING + GLB</p>
+      <button class="close-btn" id="btn-close-sheet">收起 ▼</button>
+    </div>
+    <h1>深海互動大白鯊<br /><span>Blender 骨架游動動畫</span></h1>
+    <p class="desc">
+      由 Blender 4.3 MCP 捏製有機模型、綁定 <strong>7 節脊椎骨架（Armature）</strong> 與 S 型擺尾動畫，匯出僅 <code>198 KB</code> 嘅 <code>.glb</code>！移動滑鼠或點擊水面引導鯊魚游動，銀色魚群會自動閃避。
+    </p>
+
+    <div class="group">
+      <div class="label">游動模式 Behavior</div>
+      <div class="row" id="mode-btns">
+        <button class="btn active" data-mode="follow">🎯 追隨滑鼠／點擊</button>
+        <button class="btn" data-mode="cruise">🌊 自動巡航</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">鏡頭模式 Camera</div>
+      <div class="row" id="cam-btns">
+        <button class="btn active" data-cam="orbit">360° 自由旋轉</button>
+        <button class="btn" data-cam="chase">電影跟拍</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">速度與動作 Action</div>
+      <div class="row">
+        <button class="btn boost-btn" id="btn-boost">⚡ 衝刺加速 (Space)</button>
+      </div>
+    </div>
+
+    <div class="group last">
+      <div class="row">
+        <button class="btn" id="btn-skeleton">🦴 顯示 7 節骨骼：關</button>
+        <button class="btn" id="btn-wire">線框：關</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="bottom-hint">拖曳 360° 旋轉 · 滾輪縮放 · 移動滑鼠引導鯊魚 · Space 衝刺</div>
+
+  <script src="./main.js?v=1"></script>
+  <script src="../../shared/responsive-ui.js"></script>
+</body>
+</html>
