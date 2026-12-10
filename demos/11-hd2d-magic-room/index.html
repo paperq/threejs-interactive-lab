@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>11 · HD-2D 魔法小屋 2.5D 重打光 — Three.js Interactive Lab</title>
-  <link rel="stylesheet" href="./style.css?v=1" />
+  <link rel="stylesheet" href="./style.css?v=2" />
   <link rel="stylesheet" href="../../shared/responsive-ui.css" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 </head>
-<body class="rui-has-mobile-bar" data-rui-pinch="false" data-rui-size="5 層圖 1.29 MB · ~1.48 MB">
+<body class="rui-has-mobile-bar" data-rui-pinch="false" data-rui-size="5 層圖+深度+法線 2.33 MB · ~2.5 MB">
   <div id="canvas-container"></div>
 
   <!-- 頂部列 -->
@@ -20,7 +20,7 @@
         <span>11 // NANO BANANA 3 · HD-2D RELIGHTING</span>
       </div>
     </div>
-    <div class="meta-pill">5 Layers • GPU Normal Relighting</div>
+    <div class="meta-pill">5 Layers + Depth + Normal Maps</div>
   </header>
 
   <!-- 手機版極簡底部快速列 -->
@@ -53,24 +53,37 @@
     </div>
 
     <div class="group">
-      <div class="label">景深結構透視 3D Structure</div>
+      <div class="label">景深凹凸強度 Depth <strong id="depth-val">1.8x</strong></div>
+      <input type="range" id="depth-slider" min="0" max="3.2" step="0.1" value="1.8" style="width:100%;accent-color:#ffcf70;cursor:pointer;" />
+    </div>
+
+    <div class="group">
+      <div class="label">透視檢視模式 Inspector</div>
+      <div class="row" id="view-mode-btns">
+        <button class="btn active" data-vmode="0">🎨 渲染</button>
+        <button class="btn" data-vmode="2">🗺️ 深度圖</button>
+        <button class="btn" data-vmode="1">🔬 法線圖</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">3D 圖層拆解 Structure</div>
       <div class="row">
         <button class="btn" id="btn-explode">📐 展開 5 層景深</button>
-        <button class="btn" id="btn-normal">🔬 法線圖視角</button>
+        <button class="btn" id="btn-reset">△ 重設視角</button>
       </div>
     </div>
 
     <div class="group last">
       <div class="row">
         <button class="btn active" id="btn-anim">物件魔法動畫：開</button>
-        <button class="btn" id="btn-reset">△ 重設視角</button>
       </div>
     </div>
   </aside>
 
   <div class="bottom-hint">移動滑鼠睇 2.5D 視差 · 拖曳旋轉睇圖層深度 · 滾輪縮放</div>
 
-  <script src="./main.js?v=1"></script>
+  <script src="./main.js?v=2"></script>
   <script src="../../shared/responsive-ui.js"></script>
 </body>
 </html>
