@@ -154,11 +154,11 @@ function createHD2DMaterial(colorTex, depthTex, normalTex, normalStrength = 2.6,
         vec4 tex = texture2D(uMap, vUv);
         if (tex.a < 0.04) discard;
 
-        // 1. 取得切線空間法線（優先用專屬生成嘅 Normal Map，其餘小道具用 GPU Sobel）
+        // 1. 使用 Nano Banana 3 原裝 Normal Map（R 為 -X，G 為 +Y，B 為 +Z）
         vec3 N;
         if (uHasNormal > 0.5) {
           vec3 nm = texture2D(uNormalMap, vUv).rgb * 2.0 - 1.0;
-          N = normalize(vec3(nm.x * 1.35, nm.y * 1.35, max(0.15, nm.z)));
+          N = normalize(vec3(-nm.x, nm.y, max(0.12, nm.z)));
         } else {
           vec2 stepUv = vec2(1.0 / 640.0, 1.0 / 360.0);
           float hL = luma(texture2D(uMap, vUv - vec2(stepUv.x, 0.0)).rgb);
@@ -168,9 +168,9 @@ function createHD2DMaterial(colorTex, depthTex, normalTex, normalStrength = 2.6,
           N = normalize(vec3((hL - hR) * uNormalStrength, (hD - hU) * uNormalStrength, 1.0));
         }
 
-        // 🔬 法線圖視角
+        // 🔬 法線圖視角（直接顯示標準 RGB 法線色彩）
         if (uViewMode > 0.5 && uViewMode < 1.5) {
-          gl_FragColor = vec4(N * 0.5 + 0.5, tex.a);
+          gl_FragColor = vec4(texture2D(uNormalMap, vUv).rgb, tex.a);
           return;
         }
 
@@ -221,19 +221,20 @@ function loadTex(url, isColor = true) {
   return t;
 }
 
-const roomDepthTex   = loadTex('./assets/layer0_room_depth.png?v=2', false);
-const roomNormalTex  = loadTex('./assets/layer0_room_normal.png?v=2', false);
-const wizNormalTex   = loadTex('./assets/layer1_wizard_normal.png?v=2', false);
+const roomDepthTex   = loadTex('./assets/nb_room_depth.jpg?v=3', false);
+const roomNormalTex  = loadTex('./assets/nb_room_normal.jpg?v=3', false);
+const fullDepthTex   = loadTex('./assets/nb_depth_full.jpg?v=3', false);
+const fullNormalTex  = loadTex('./assets/nb_normal_full.jpg?v=3', false);
 
 const W = 12.8;
 const H = 7.2;
 
 const LAYER_CONFIGS = [
   { name: 'room',   src: './assets/layer0_room.jpg',   depth: roomDepthTex, normal: roomNormalTex, zBase: -1.35, zExp: -3.2, scale: 1.15, segX: 160, segY: 90, glow: 0.0 },
-  { name: 'wizard', src: './assets/layer1_wizard.png', depth: null,         normal: wizNormalTex,  zBase: -0.10, zExp: -0.6, scale: 1.04, segX: 1,   segY: 1,  glow: 0.0 },
-  { name: 'broom',  src: './assets/layer2_broom.png',  depth: null,         normal: null,          zBase:  0.52, zExp:  1.1, scale: 0.99, segX: 1,   segY: 1,  glow: 0.0 },
-  { name: 'duster', src: './assets/layer3_duster.png', depth: null,         normal: null,          zBase:  0.98, zExp:  2.5, scale: 0.96, segX: 1,   segY: 1,  glow: 0.0 },
-  { name: 'wand',   src: './assets/layer4_wand.png',   depth: null,         normal: null,          zBase:  1.42, zExp:  3.8, scale: 0.94, segX: 1,   segY: 1,  glow: 0.55 },
+  { name: 'wizard', src: './assets/layer1_wizard.png', depth: null,         normal: fullNormalTex, zBase: -0.10, zExp: -0.6, scale: 1.04, segX: 1,   segY: 1,  glow: 0.0 },
+  { name: 'broom',  src: './assets/layer2_broom.png',  depth: null,         normal: fullNormalTex, zBase:  0.52, zExp:  1.1, scale: 0.99, segX: 1,   segY: 1,  glow: 0.0 },
+  { name: 'duster', src: './assets/layer3_duster.png', depth: null,         normal: fullNormalTex, zBase:  0.98, zExp:  2.5, scale: 0.96, segX: 1,   segY: 1,  glow: 0.0 },
+  { name: 'wand',   src: './assets/layer4_wand.png',   depth: null,         normal: fullNormalTex, zBase:  1.42, zExp:  3.8, scale: 0.94, segX: 1,   segY: 1,  glow: 0.55 },
 ];
 
 const layers = [];
