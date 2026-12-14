@@ -31,6 +31,52 @@
   color: #4ade80;
 }
 
+/* 一鍵隱藏 / 顯示全部 UI 按鈕（全網頁適用） */
+.rui-hide-ui-btn {
+  position: fixed;
+  right: 16px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(12, 17, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  color: #eef6ff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.22s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.rui-hide-ui-btn:hover {
+  background: rgba(34, 227, 255, 0.2);
+  border-color: rgba(34, 227, 255, 0.5);
+}
+
+.rui-hide-ui-btn:active {
+  transform: scale(0.96);
+}
+
+body.rui-ui-hidden > *:not(#canvas-container):not(canvas):not(.rui-hide-ui-btn):not(script):not(style) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.22s ease !important;
+}
+
+body.rui-ui-hidden .rui-hide-ui-btn {
+  opacity: 0.48;
+}
+
+body.rui-ui-hidden .rui-hide-ui-btn:hover {
+  opacity: 1;
+}
+
 @media (max-width: 960px), (hover: none) and (pointer: coarse) {
   .rui-size-badge {
     left: 12px;
@@ -45,6 +91,15 @@
     right: 12px;
     left: auto;
     bottom: auto;
+  }
+
+  /* 手機版將隱藏 UI 按鈕放在右上角（避開頂列與底部工具列） */
+  .rui-hide-ui-btn {
+    top: calc(56px + env(safe-area-inset-top));
+    right: 12px;
+    bottom: auto;
+    padding: 6px 11px;
+    font-size: 11px;
   }
   body.rui-touch-3d #canvas-container {
     touch-action: none;

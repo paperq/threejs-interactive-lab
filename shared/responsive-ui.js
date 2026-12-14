@@ -18,6 +18,32 @@
     document.body.appendChild(badge);
   }
 
+  // 一鍵隱藏 / 顯示全部 UI 按鈕（全網頁適用，快捷鍵 H）
+  const hideBtn = document.createElement('button');
+  hideBtn.type = 'button';
+  hideBtn.className = 'rui-hide-ui-btn';
+  hideBtn.title = '隱藏或顯示全部介面 (快捷鍵 H)';
+  hideBtn.textContent = '👁 隱藏 UI';
+  document.body.appendChild(hideBtn);
+
+  function setUiHidden(hidden) {
+    body.classList.toggle('rui-ui-hidden', hidden);
+    hideBtn.textContent = hidden ? '👁 顯示 UI' : '👁 隱藏 UI';
+  }
+
+  hideBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setUiHidden(!body.classList.contains('rui-ui-hidden'));
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key && e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      setUiHidden(!body.classList.contains('rui-ui-hidden'));
+    }
+  });
+
   if (enablePinch) {
     body.classList.add('rui-touch-3d');
   }

@@ -529,7 +529,7 @@ function enhanceSharkMaterial(mat) {
 function onSharkLoaded(gltf) {
   sharkModel = gltf.scene;
   sharkModel.rotation.y = Math.PI;
-  sharkModel.scale.setScalar(0.95);
+  sharkModel.scale.setScalar(1.1);
 
   let tris = 0;
   let boneCount = 0;
@@ -541,7 +541,7 @@ function onSharkLoaded(gltf) {
 
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach((m) => {
-        if (m && m.name === 'Shark_Skin_PBR') {
+        if (m && (m.name === 'BabyShark_Skin_Mat' || m.name === 'BabyShark_FinBlue' || m.name === 'Shark_Skin_PBR')) {
           enhanceSharkMaterial(m);
         }
       });
@@ -559,18 +559,21 @@ function onSharkLoaded(gltf) {
     gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
   }
 
-  metaEl.textContent = `GLB 240 KB • ${Math.round(tris).toLocaleString()} Tris • ${boneCount} Bones`;
+  metaEl.textContent = `GLB 375 KB • ${Math.round(tris).toLocaleString()} Tris • ${boneCount} Bones`;
 }
 
 function loadSharkGLB() {
   const loader = new THREE.GLTFLoader();
+  const dracoLoader = new THREE.DRACOLoader();
+  dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/draco/');
+  loader.setDRACOLoader(dracoLoader);
   if (window.location.protocol === 'file:' && window.EMBEDDED_SHARK_GLB_B64) {
     const bin = atob(window.EMBEDDED_SHARK_GLB_B64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     loader.parse(bytes.buffer, '', onSharkLoaded, (e) => console.error(e));
   } else {
-    loader.load('./great-white-shark.glb?v=2', onSharkLoaded, undefined, () => {
+    loader.load('./great-white-shark.glb?v=3', onSharkLoaded, undefined, () => {
       if (window.EMBEDDED_SHARK_GLB_B64) {
         const bin = atob(window.EMBEDDED_SHARK_GLB_B64);
         const bytes = new Uint8Array(bin.length);
@@ -750,7 +753,7 @@ btnSkel.addEventListener('click', () => {
   if (!skeletonHelper) return;
   skeletonHelper.visible = !skeletonHelper.visible;
   btnSkel.classList.toggle('active', skeletonHelper.visible);
-  btnSkel.textContent = skeletonHelper.visible ? '🦴 7 節骨骼：開' : '🦴 7 節骨骼：關';
+  btnSkel.textContent = skeletonHelper.visible ? '🦴 骨骼透視：開' : '🦴 骨骼透視：關';
 });
 
 const btnWire = document.getElementById('btn-wire');
