@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>11 · 大熊嘅暖笠笠山洞屋企 (Blender 卡通 3D) — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="../../shared/responsive-ui.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="./bear-cave.glb.js"></script>
+</head>
+<body class="rui-has-mobile-bar" data-rui-panels=".panel" data-rui-pinch="false" data-rui-size="170 KB (Draco GLB) · ~0.36 MB">
+  <div id="canvas-container"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../index.html">← 目錄</a>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>11 // BEAR'S COZY CAVE</span>
+      </div>
+    </div>
+    <div class="meta-pill" id="model-meta">GLB 170 KB • 載入中...</div>
+  </header>
+
+  <div class="mobile-bar">
+    <button class="m-btn active" id="m-btn-mood">🔥 夜晚營火</button>
+    <button class="m-btn" id="m-btn-cheer">🍯 搖晃蜜糖</button>
+  </div>
+
+  <aside class="panel">
+    <h1>大熊嘅山洞屋企<br /><span>Blender 卡通 3D 互動場景</span></h1>
+    <p class="desc">
+      用 <strong>Blender 4.3 雕刻（Draco GLB 僅 170 KB）</strong>：圓潤大熊抱住蜜糖罐坐喺山洞木櫈上，配營火、小木床、餐桌同發光蘑菇。可切換日夜光影與鏡頭！
+    </p>
+
+    <div class="group">
+      <div class="label">氣氛光影 Atmosphere</div>
+      <div class="row" id="mood-btns">
+        <button class="btn active" data-mood="night">🔥 夜晚營火</button>
+        <button class="btn" data-mood="day">☀️ 晨光洞口</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">鏡頭焦點 Camera</div>
+      <div class="row" id="cam-btns">
+        <button class="btn active" data-cam="overview">洞穴全景</button>
+        <button class="btn" data-cam="bear">🐻 大熊近鏡</button>
+        <button class="btn" data-cam="fire">🔥 營火餐桌</button>
+      </div>
+    </div>
+
+    <div class="group last">
+      <div class="row">
+        <button class="btn boost-btn" id="btn-cheer">🍯 搖晃蜜糖罐 (Space)</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="bottom-hint">拖曳 360° 旋轉 · 滾輪縮放 · 點擊大熊或按 Space 互動</div>
+
+  <script src="./main.js"></script>
+  <script src="../../shared/responsive-ui.js"></script>
+</body>
+</html>
