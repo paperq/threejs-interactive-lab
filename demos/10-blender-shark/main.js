@@ -529,7 +529,7 @@ function enhanceSharkMaterial(mat) {
 function onSharkLoaded(gltf) {
   sharkModel = gltf.scene;
   sharkModel.rotation.y = Math.PI;
-  sharkModel.scale.setScalar(1.1);
+  sharkModel.scale.setScalar(1.3);
 
   let tris = 0;
   let boneCount = 0;
@@ -541,7 +541,7 @@ function onSharkLoaded(gltf) {
 
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach((m) => {
-        if (m && (m.name === 'BabyShark_Skin_Mat' || m.name === 'BabyShark_FinBlue' || m.name === 'Shark_Skin_PBR')) {
+        if (m && (m.name === 'Painted coat' || m.name === 'Lagoon gradient' || m.name === 'BabyShark_Skin_Mat' || m.name === 'BabyShark_FinBlue' || m.name === 'Shark_Skin_PBR')) {
           enhanceSharkMaterial(m);
         }
       });
@@ -559,7 +559,7 @@ function onSharkLoaded(gltf) {
     gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
   }
 
-  metaEl.textContent = `GLB 375 KB • ${Math.round(tris).toLocaleString()} Tris • ${boneCount} Bones`;
+  metaEl.textContent = `GLB 307 KB • ${Math.round(tris).toLocaleString()} Tris • ${boneCount} Bones`;
 }
 
 function loadSharkGLB() {
@@ -573,7 +573,7 @@ function loadSharkGLB() {
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     loader.parse(bytes.buffer, '', onSharkLoaded, (e) => console.error(e));
   } else {
-    loader.load('./great-white-shark.glb?v=3', onSharkLoaded, undefined, () => {
+    loader.load('./great-white-shark.glb?v=5', onSharkLoaded, undefined, () => {
       if (window.EMBEDDED_SHARK_GLB_B64) {
         const bin = atob(window.EMBEDDED_SHARK_GLB_B64);
         const bytes = new Uint8Array(bin.length);
