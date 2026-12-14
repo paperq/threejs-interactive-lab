@@ -28,7 +28,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 0.92;
 container.appendChild(renderer.domElement);
 
 // ==========================================
@@ -43,9 +43,9 @@ if (typeof THREE.EffectComposer !== 'undefined' && typeof THREE.UnrealBloomPass 
   composer.addPass(new THREE.RenderPass(scene, camera));
   bloomPass = new THREE.UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    0.72,  // Bloom 強度
-    0.55,  // 柔光半徑
-    0.58   // 亮度門檻（讓水母、焦散高光同光柱自然發光）
+    0.42,  // Bloom 強度（柔和發光，避免白色肚皮過曝）
+    0.45,  // 柔光半徑
+    0.85   // 亮度門檻（只令水母與高光泛光，唔會令 Baby Shark 過光）
   );
   composer.addPass(bloomPass);
 }
@@ -86,13 +86,13 @@ function createOceanEnv() {
 }
 scene.environment = createOceanEnv();
 
-scene.add(new THREE.HemisphereLight(0x6ae4ff, 0x021426, 0.95));
+scene.add(new THREE.HemisphereLight(0x6ae4ff, 0x021426, 0.55));
 
-const sunLight = new THREE.DirectionalLight(0x9cf3ff, 2.3);
+const sunLight = new THREE.DirectionalLight(0x9cf3ff, 1.15);
 sunLight.position.set(8, 24, 6);
 scene.add(sunLight);
 
-const rimLight = new THREE.DirectionalLight(0x00d9ff, 1.1);
+const rimLight = new THREE.DirectionalLight(0x00d9ff, 0.55);
 rimLight.position.set(-10, -4, -10);
 scene.add(rimLight);
 
@@ -514,11 +514,11 @@ function enhanceSharkMaterial(mat) {
          // 1. 陽光水波焦散直接投射喺鯊魚背部
          float topMask = smoothstep(-0.05, 0.78, wn.y);
          float caust = sharkCaustics(vSharkWorldPos.xz * 0.85, uTime);
-         gl_FragColor.rgb += vec3(0.22, 0.85, 1.0) * caust * topMask * 0.58 * uCinematic;
+         gl_FragColor.rgb += vec3(0.22, 0.85, 1.0) * caust * topMask * 0.18 * uCinematic;
 
-         // 2. 水下青藍 Fresnel 輪廓光（令背鰭與身形在深海中發亮立體）
+         // 2. 水下青藍 Fresnel 輪廓光（柔和立體邊緣，保持原本天藍與紅暈色彩）
          float fres = pow(1.0 - max(dot(wn, viewD), 0.0), 3.0);
-         gl_FragColor.rgb += vec3(0.12, 0.72, 0.95) * fres * 0.62 * uCinematic;
+         gl_FragColor.rgb += vec3(0.12, 0.72, 0.95) * fres * 0.22 * uCinematic;
 
          #include <dithering_fragment>`
       );
