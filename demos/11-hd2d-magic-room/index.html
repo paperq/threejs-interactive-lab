@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>11 · HD-2D 魔法小屋 2.5D 重打光 — Three.js Interactive Lab</title>
-  <link rel="stylesheet" href="./style.css?v=2" />
+  <title>11 · HD-2D 魔法小屋 × 大熊山洞 × 遊樂場 — Three.js Interactive Lab</title>
+  <link rel="stylesheet" href="./style.css?v=3" />
   <link rel="stylesheet" href="../../shared/responsive-ui.css" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="./assets/bear-cave.glb.js"></script>
+  <script src="./assets/playground.glb.js"></script>
 </head>
 <body class="rui-has-mobile-bar" data-rui-pinch="false" data-rui-size="NB3 原裝深度+法線 1.67 MB · ~1.85 MB">
   <div id="canvas-container"></div>
@@ -20,14 +24,14 @@
         <span>11 // NANO BANANA 3 · HD-2D RELIGHTING</span>
       </div>
     </div>
-    <div class="meta-pill">5 Layers + Depth + Normal Maps</div>
+    <div class="meta-pill" id="meta-pill">5 Layers + Depth + Normal Maps</div>
   </header>
 
   <!-- 手機版極簡底部快速列 -->
   <div class="mobile-bar" id="mobile-bar">
+    <button class="m-btn active" id="m-btn-theme">🔮 魔法屋</button>
     <button class="m-btn active" data-lmode="sweep">🔦 掃光</button>
     <button class="m-btn" data-lmode="orbs">✨ 光球</button>
-    <button class="m-btn" id="m-btn-explode">📐 拆層</button>
     <button class="m-btn accent" id="m-btn-sheet">⚙ 更多 ▲</button>
   </div>
 
@@ -37,10 +41,19 @@
       <p class="eyebrow">HD-2D • 2.5D LAYERED RELIGHTING</p>
       <button class="close-btn" id="btn-close-sheet">收起 ▼</button>
     </div>
-    <h1>魔法小屋 2.5D<br /><span>即時重打光與景深視差</span></h1>
-    <p class="desc">
-      復刻 Threads 爆紅 <strong>Nano Banana 3 HD-2D</strong> 玩法：將空木屋背景＋4 層透明立牌（魔法師、掃把地拖、雞毛掃海綿、魔杖光軌）排入 3D 景深，並透過 GPU 即時法線著色實現動態掃光與彩色光球重打光！
+    <h1 id="panel-title">魔法小屋 2.5D<br /><span>即時重打光與景深視差</span></h1>
+    <p class="desc" id="panel-desc">
+      復刻 Threads 爆紅 <strong>Nano Banana 3 HD-2D</strong> 玩法：將空木屋背景＋4 層透明立牌排入 3D 景深，並支援切換<strong>卡通大熊山洞</strong>與<strong>真實 PBR 遊樂場</strong>三大主題，共用 GPU 重打光與深度／法線檢視！
     </p>
+
+    <div class="group">
+      <div class="label">場景主題 Theme Switcher</div>
+      <div class="row" id="theme-btns">
+        <button class="btn active" data-theme="magic">🔮 魔法屋</button>
+        <button class="btn" data-theme="bear">🐻 大熊山洞</button>
+        <button class="btn" data-theme="playground">🛝 遊樂場</button>
+      </div>
+    </div>
 
     <div class="group">
       <div class="label">重打光模式 Relighting Mode</div>
@@ -52,7 +65,7 @@
       </div>
     </div>
 
-    <div class="group">
+    <div class="group magic-only" id="depth-group">
       <div class="label">景深凹凸強度 Depth <strong id="depth-val">1.8x</strong></div>
       <input type="range" id="depth-slider" min="0" max="3.2" step="0.1" value="1.8" style="width:100%;accent-color:#ffcf70;cursor:pointer;" />
     </div>
@@ -67,9 +80,9 @@
     </div>
 
     <div class="group">
-      <div class="label">3D 圖層拆解 Structure</div>
+      <div class="label">結構與視角 Structure</div>
       <div class="row">
-        <button class="btn" id="btn-explode">📐 展開 5 層景深</button>
+        <button class="btn magic-only" id="btn-explode">📐 展開 5 層景深</button>
         <button class="btn" id="btn-reset">△ 重設視角</button>
       </div>
     </div>
@@ -83,7 +96,7 @@
 
   <div class="bottom-hint">移動滑鼠睇 2.5D 視差 · 拖曳旋轉睇圖層深度 · 滾輪縮放</div>
 
-  <script src="./main.js?v=3"></script>
+  <script src="./main.js?v=4"></script>
   <script src="../../shared/responsive-ui.js"></script>
 </body>
 </html>
